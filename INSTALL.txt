@@ -1,0 +1,19 @@
+CS2 PANEL - INSTALLATION
+========================
+
+1. Extract this zip anywhere (Extract All).
+2. Double-click "Install.cmd".
+   If Windows says "Windows protected your PC": "More info" -> "Run anyway".
+3. Done. "CS2 Panel" appears in the Start menu.
+
+- The program starts in the background with Windows (the orange "CS" icon next to the clock).
+- The panel opens by itself when CS2 starts (full screen on the second monitor, if there is one).
+- Closed the program by accident? Start -> "CS2 Panel".
+- Closed the panel window? Start -> "CS2 Panel" again, or double-click the icon next to the clock.
+
+For the player-vs-player damage table and "who killed you":
+Steam -> CS2 -> Properties -> Launch Options -> -condebug
+
+To remove: "Uninstall.cmd" (records are deleted too).
+
+Requires: Windows 10/11, Microsoft Edge (included with Windows), Steam + CS2.

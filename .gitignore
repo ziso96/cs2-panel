@@ -1,0 +1,7 @@
+# Binary: upload CS2Panel-Setup.zip as a GitHub Release instead of committing it
+*.exe
+*.zip
+app/records.json
+app/roundshots/
+app/debug/
+app/edge-profile/

@@ -1,0 +1,1981 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS2 Panel</title>
+<style>
+:root{
+  --bg:#090c11; --card:#11161e; --card2:#161d27; --line:#1f2935; --text:#e9eef4; --dim:#7e8ea2;
+  --accent:#ff8a1f; --ct:#5aa9ff; --t:#f0b232; --red:#ff3b3b; --green:#38d97f; --beat:.8s;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;transition:background .4s}
+.num{font-variant-numeric:tabular-nums}
+/* JS shrinks the font when a number does not fit its box */
+.fit{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+
+/* ---------- Scroll ---------- */
+*{scrollbar-width:thin;scrollbar-color:#2b3846 transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2b3846;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+::-webkit-scrollbar-corner{background:transparent}
+
+/* ---------- Header ---------- */
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:2px;font-size:13px;color:var(--dim)}
+.brand i{color:var(--accent);font-style:normal}
+.pills{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
+.pill{padding:5px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600;white-space:nowrap}
+.pill.bomb{background:#3a0d0d;border-color:var(--red);color:#ffb3b3;animation:blink 1s infinite}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);display:inline-block;margin-right:6px}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+
+/* ---------- Grid ---------- */
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:12px;padding:12px;min-height:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+.card h2{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-weight:700}
+
+/* vitals */
+.hp{font-size:clamp(56px,12vh,120px);font-weight:900;line-height:.9;transition:color .2s}
+.hpbar{height:9px;border-radius:6px;background:var(--card2);overflow:hidden;margin:8px 0 10px;flex:none}
+.hpbar i{display:block;height:100%;background:var(--green);transition:width .25s,background .25s}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
+.row span{color:var(--dim);font-size:14px;flex:none;margin-right:10px}
+.row b{font-size:19px;flex:1;text-align:right}
+.weapon{padding:12px 0 4px}
+.weapon b{font-size:22px;display:block}
+.weapon span{color:var(--dim)}
+.spectate{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--card2);color:var(--dim);font-size:14px;display:none}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:auto;padding-top:10px}
+.tile{background:var(--card2);border-radius:12px;padding:8px 10px;min-width:0}
+.tile span{display:block;font-size:11px;color:var(--dim);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:clamp(20px,3.6vh,28px);font-weight:800}
+
+/* map */
+.mapcard{padding:0;overflow:hidden;position:relative}
+.mapview{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 40%,#18222f 0%,#0d1218 70%)}
+.mapview img{max-width:100%;max-height:100%;object-fit:contain;display:none;opacity:.92}
+.mapview.has img{display:block}
+.mapname{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.mapname b{font-size:clamp(54px,14vh,150px);font-weight:900;letter-spacing:6px;line-height:.95;
+  background:linear-gradient(180deg,#fff 0%,#9fb0c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 24px rgba(0,0,0,.6))}
+.mapname span{margin-top:8px;font-size:14px;letter-spacing:4px;text-transform:uppercase;color:var(--dim)}
+.mapview.has .mapname{inset:auto 0 0 0;padding:14px;align-items:flex-start;background:linear-gradient(0deg,rgba(9,12,17,.9),transparent)}
+.mapview.has .mapname b{font-size:clamp(28px,6vh,52px);letter-spacing:3px}
+.mapview.has .mapname span{margin-top:2px}
+.score{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px;font-size:clamp(30px,6.5vh,56px);font-weight:900;pointer-events:none}
+.score .ct{color:var(--ct)} .score .t{color:var(--t)}
+.score .sep{color:var(--dim);font-weight:300}
+.score small{font-size:13px;letter-spacing:2px;font-weight:700;opacity:.8}
+.score .mine{text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:4px}
+.maphint{position:absolute;bottom:10px;right:12px;font-size:11px;color:#4b5a6b}
+.mapview.has .maphint{display:none}
+.chips{position:absolute;top:calc(14px + 7vh);left:12px;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.chips div{font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px;background:rgba(9,12,17,.75);border-left:3px solid var(--c,var(--accent))}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line);flex:none}
+.strip div{background:var(--card);padding:9px 6px;text-align:center;min-width:0}
+.strip b{display:block;font-size:clamp(22px,4.6vh,40px);font-weight:900;line-height:1.05}
+.strip span{font-size:10px;color:var(--dim);letter-spacing:1.2px;white-space:nowrap}
+
+/* records */
+.rec{padding:7px 0;border-bottom:1px solid var(--line)}
+.rec:last-of-type{border-bottom:0}
+.rec .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.rec .top span{color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .top b{font-size:15px}
+.rec .bar{height:4px;border-radius:4px;background:var(--card2);margin-top:5px;overflow:hidden}
+.rec .bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.rec.broken .bar i{background:var(--green)}
+.rec.broken .top b{color:var(--green)}
+.rec small{color:var(--dim);font-size:11px}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:auto;padding-top:10px;text-align:center}
+.totals div{background:var(--card2);border-radius:10px;padding:6px 2px;min-width:0}
+.totals b{display:block;font-size:17px}
+.totals span{font-size:10px;color:var(--dim);letter-spacing:1px}
+
+/* footer */
+footer{display:flex;align-items:center;gap:14px;padding:7px 18px;border-top:1px solid var(--line);color:var(--dim);font-size:13px;flex-wrap:wrap}
+footer label{display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+footer input[type=range]{width:100px;accent-color:var(--accent)}
+footer input[type=checkbox]{accent-color:var(--accent)}
+footer button,footer select{background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:inherit;cursor:pointer}
+footer button:hover,footer select:hover{border-color:var(--accent)}
+footer{position:relative;z-index:21;background:var(--bg)}
+#setPop{position:absolute;right:14px;bottom:calc(100% + 8px);z-index:15;display:none;flex-direction:column;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:300px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#setPop.open{display:flex}
+#setPop select{max-width:220px}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* weapon silhouettes */
+/* ---------- Form elements ---------- */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;flex:none;cursor:pointer;
+  border:2px solid #3a4858;border-radius:5px;background:var(--card2);display:inline-grid;place-content:center;transition:all .15s}
+input[type=checkbox]::before{content:"";width:9px;height:5px;border:solid #1a0f00;border-width:0 0 2.5px 2.5px;
+  transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform .12s}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::before{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+input[type=checkbox]:hover{border-color:var(--accent)}
+input[type=checkbox]:focus-visible,select:focus-visible,button:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{appearance:none;-webkit-appearance:none;padding:6px 32px 6px 12px !important;border-radius:9px !important;
+  background:var(--card2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ff8a1f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center !important;
+  color:var(--text);border:1px solid var(--line);font:inherit;font-size:13px;cursor:pointer;text-overflow:ellipsis}
+select option{background:var(--card);color:var(--text)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;cursor:pointer;
+  background:linear-gradient(90deg,var(--accent) var(--p,80%),#2a3644 var(--p,80%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+  border:3px solid var(--accent);box-shadow:0 0 0 3px rgba(255,138,31,.2);transition:transform .1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+#setPop label{justify-content:flex-start;gap:10px;padding:2px 0;color:var(--text)}
+#setPop .setRow span{color:var(--dim)}
+#setPop button{align-self:flex-start}
+
+/* ---------- Tabs + opponents table ---------- */
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex:none}
+.tabs button{flex:1;background:var(--card2);color:var(--dim);border:1px solid var(--line);border-radius:9px;padding:6px 8px;
+  font:inherit;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
+.tabs button.on{color:var(--text);border-color:var(--accent);background:#21180e}
+.pane{display:flex;flex-direction:column;min-height:0;flex:1}
+#vsPane{overflow:auto}
+.vsHead,.vsMain{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(4,minmax(0,1fr));gap:6px;align-items:baseline}
+.vsHead{font-size:9px;color:var(--dim);letter-spacing:.3px;padding:0 2px 6px;border-bottom:1px solid var(--line);text-align:right}
+.vsHead b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsRow{padding:7px 2px;border-bottom:1px solid var(--line)}
+.vsMain span{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsMain b{font-size:16px;text-align:right}
+.vsMain small,.vsChips small{font-size:10px;color:var(--dim);font-weight:400}
+.g{color:var(--green)} .k{color:var(--t)} .t{color:#ff7a85} .d{color:var(--red)}
+.vsChips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.vsChips i{font-style:normal;display:flex;gap:4px;align-items:baseline;font-size:11px;background:var(--card2);border-radius:6px;padding:2px 6px}
+.vsChips u{text-decoration:none;color:var(--dim);font-weight:700}
+.vsNote{margin-top:auto;padding-top:8px;font-size:11px;color:var(--dim)}
+.vsNote.warn{color:#ffd28a;background:#2a1d08;border:1px solid #6b4a12;border-radius:9px;padding:8px 10px;margin-top:10px;font-size:12px}
+.vsSum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;flex:none}
+.vsSum div{background:var(--card2);border-radius:11px;padding:8px 10px;min-width:0}
+.vsSum span{display:block;font-size:10px;letter-spacing:1.2px;color:var(--dim)}
+.vsSum b{display:block;font-size:26px;font-weight:900;line-height:1.1}
+.vsSum small{font-size:11px;color:var(--dim)}
+.vsSum .g b{color:var(--green)} .vsSum .t b{color:#ff7a85}
+#roundsPane{overflow:auto}
+.rRow{padding:8px 0;border-bottom:1px solid var(--line)}
+.rTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
+.rTop u{text-decoration:none;font-weight:900;font-size:15px}
+.rTop b{font-size:11px;letter-spacing:1.2px}
+.rTop span{display:flex;align-items:center;gap:4px}
+.rTop .kw{height:14px}
+.rShot{display:block;width:100%;border-radius:8px;cursor:zoom-in;border:1px solid var(--line)}
+.rNo{color:var(--dim);font-size:11px}
+.rFeed{margin:6px 0;max-width:70%}
+.dFeed{display:none;margin-top:10px;max-width:min(560px,80vw);border-radius:10px;border:1px solid rgba(255,80,90,.45);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#dKillerBox{text-align:center}
+/* menu: the agent in place of the map */
+.mapview.menu img{max-height:88%;opacity:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.mapview.menu .score,.mapview.menu .chips,.mapview.menu .maphint{display:none}
+.mapview.menu .mapname{inset:auto 0 0 0;padding:16px;align-items:center;background:linear-gradient(0deg,rgba(9,12,17,.95),transparent)}
+.mapview.menu .mapname b{font-size:clamp(30px,6.5vh,56px)}
+/* timeout notice */
+#pauseBanner{position:fixed;left:50%;top:44%;transform:translate(-50%,-60%);z-index:8;pointer-events:none;opacity:0;
+  display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 34px 10px;border-radius:16px;
+  background:rgba(20,26,36,.94);border:2px solid var(--t);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(240,178,50,.25);
+  transition:opacity .25s,transform .25s}
+#pauseBanner.show{opacity:1;transform:translate(-50%,-50%)}
+#pauseBanner.ct{border-color:var(--ct);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(90,169,255,.3)}
+#pauseBanner.tech{border-color:var(--red);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(255,59,59,.3)}
+#pauseBanner b{font-size:clamp(22px,4.5vh,40px);font-weight:900;letter-spacing:4px}
+#pauseBanner span{font-size:clamp(30px,6vh,54px);font-weight:900;line-height:1}
+#pauseBanner small{color:var(--dim);font-size:13px;letter-spacing:1px}
+.rTop .dim{color:var(--dim);font-size:11px;letter-spacing:1px}
+#shotZoom{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#shotZoom.show{display:flex}
+#shotZoom img{max-width:100%;max-height:100%;image-rendering:auto;border-radius:10px}
+.killers{grid-column:1/-1;background:var(--card2);border-radius:11px;padding:8px 10px}
+.killers h3{margin:0 0 6px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
+.kRow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);min-width:0}
+.kRow span{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kRow em{display:flex;gap:4px;flex:none}
+.kRow .kw{height:16px;width:auto;opacity:.85}
+.kRow small{color:var(--dim);font-size:11px;flex:none}
+.kRow b{font-size:16px;flex:none}
+.kNone{font-size:12px;color:var(--dim);padding:4px 0}
+.pill.warn{background:#2a1d08;border-color:#6b4a12;color:#ffd28a;cursor:pointer}
+.dWeap{display:block;color:#e9b9be;font-size:13px;letter-spacing:2px;margin-top:2px}
+
+/* CS2 icons */
+.vit{display:flex;align-items:center;gap:20px;min-width:0}
+.vitem{display:flex;align-items:center;gap:10px;min-width:0}
+.vitem img{height:clamp(28px,5.5vh,48px);flex:none;opacity:.9}
+.vitem.arm b{font-size:clamp(32px,6.5vh,60px);font-weight:800;color:#c9d3df;line-height:1}
+.vitem.arm img.none{opacity:.2}
+.inv{display:flex;flex-direction:column;gap:5px;margin-top:10px;min-height:0}
+.inv .it{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;background:var(--card2);border:1px solid transparent;min-width:0}
+.inv .it.on{border-color:var(--accent);background:#21180e}
+.inv .it img{height:24px;width:74px;object-fit:contain;object-position:left center;flex:none;opacity:.85}
+.inv .it.on img{opacity:1}
+.inv .it span{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv .it em{font-style:normal;font-size:13px;color:var(--dim);flex:none}
+.inv .it em.low{color:var(--t);font-weight:800}
+.inv .it em.out{color:var(--red);font-weight:800}
+.inv .nades{display:flex;gap:6px;flex-wrap:wrap;padding:4px 2px}
+.inv .nades img{height:22px;opacity:.8}
+.inv .nades img.on{opacity:1;filter:drop-shadow(0 0 4px var(--accent))}
+.wimg{display:block;height:34px;max-width:100%;object-fit:contain}
+.dBox .wimg{height:clamp(44px,9vh,80px);margin:4px 0 6px;filter:sepia(1) saturate(3) hue-rotate(-30deg) brightness(1.1)}
+
+/* ammo warning */
+#ammoAlert{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);z-index:8;pointer-events:none;opacity:0;
+  font-weight:900;font-size:clamp(26px,6vh,54px);letter-spacing:3px;padding:8px 26px;border-radius:14px;white-space:nowrap;
+  color:#1a0f00;background:var(--t);box-shadow:0 0 40px rgba(240,178,50,.55);transition:opacity .2s,transform .2s}
+#ammoAlert.show{opacity:1;transform:translate(-50%,0);animation:ammoShake .45s}
+#ammoAlert.red{background:var(--red);color:#fff;box-shadow:0 0 50px rgba(255,59,59,.7)}
+#ammo.low{color:var(--t);font-weight:800}
+#ammo.out{color:var(--red);font-weight:800}
+@keyframes ammoShake{0%,100%{margin-left:0}20%{margin-left:-10px}40%{margin-left:9px}60%{margin-left:-6px}80%{margin-left:4px}}
+kbd{background:var(--card2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--text)}
+.spacer{flex:1}
+
+/* ---------- Overlays ---------- */
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .3s;
+  box-shadow:inset 0 0 160px 50px rgba(255,30,30,.85)}
+body.lowhp #vignette{animation:pulse .9s ease-in-out infinite}
+body.lowhp .hp{color:var(--red)}
+body.clutch{background:#160709}
+body.clutch #vignette{opacity:1;animation:heart var(--beat) ease-out infinite;box-shadow:inset 0 0 200px 70px rgba(200,0,20,.75)}
+#clutchBanner{position:fixed;top:5px;left:50%;transform:translateX(-50%);z-index:6;pointer-events:none;
+  font-weight:900;font-size:32px;line-height:1.1;letter-spacing:12px;color:#ff4d5e;text-shadow:0 0 24px #ff0022;display:none}
+body.clutch #clutchBanner{display:block;animation:heartText var(--beat) ease-out infinite}
+
+#announce{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10;padding:0 4vw;
+  font-size:min(16vh,10vw);font-weight:900;font-style:italic;letter-spacing:2px;color:var(--c,#fff);
+  text-shadow:0 0 30px var(--c,#fff),0 6px 0 rgba(0,0,0,.5);opacity:0;text-align:center;line-height:1}
+#announce.show{animation:pop 2.1s cubic-bezier(.2,1.4,.4,1) forwards}
+
+/* death screen */
+#death{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;padding:20px;
+  background:radial-gradient(80% 70% at 50% 45%,rgba(60,0,8,.94) 0%,rgba(8,2,4,.97) 100%)}
+#death.show{opacity:1;visibility:visible}
+#death .dTitle{font-size:min(18vh,13vw);font-weight:900;letter-spacing:.06em;color:#ff2d3f;line-height:1;text-align:center;
+  text-shadow:0 0 40px rgba(255,0,30,.7),0 8px 0 rgba(0,0,0,.6)}
+#death.show .dTitle{animation:slam .55s cubic-bezier(.2,1.6,.4,1)}
+#death .dSub{font-size:clamp(14px,2.6vh,20px);color:#e9b9be;letter-spacing:2px;text-transform:uppercase;text-align:center}
+.dGrid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:92vw}
+.dBox{background:rgba(255,255,255,.05);border:1px solid rgba(255,80,90,.35);border-radius:16px;padding:14px 20px;min-width:220px;
+  opacity:0;transform:translateY(14px)}
+#death.show .dBox{animation:rise .45s .25s ease-out forwards}
+#death.show .dBox+.dBox{animation-delay:.38s}
+.dBox>span{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#d48a92;margin-bottom:6px}
+.dBox>b{font-size:clamp(24px,5vh,40px);font-weight:900;letter-spacing:1px}
+.dLine{display:flex;justify-content:space-between;gap:16px;font-size:clamp(15px,2.6vh,20px);padding:3px 0}
+.dLine em{font-style:normal;color:#ffb3ba;font-weight:700}
+.dHint{font-size:13px;color:#a77c82;text-align:center}
+
+#toast{position:fixed;left:50%;bottom:60px;transform:translate(-50%,30px);z-index:11;opacity:0;pointer-events:none;
+  background:#0f2a1b;border:1px solid var(--green);color:#cfffe2;padding:14px 22px;border-radius:14px;text-align:center;
+  transition:opacity .3s,transform .3s;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast b{display:block;font-size:20px;color:var(--green);margin-bottom:2px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:12}
+
+#waiting{position:fixed;inset:0;z-index:20;background:rgba(9,12,17,.94);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+#waiting b{font-size:26px}
+#waiting span{color:var(--dim)}
+#waiting.hide{display:none}
+.spinner{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+
+@keyframes pulse{0%,100%{opacity:.15}50%{opacity:.9}}
+@keyframes heart{0%{opacity:1}35%{opacity:.45}100%{opacity:.8}}
+@keyframes heartText{0%{transform:translateX(-50%) scale(1.08)}40%{transform:translateX(-50%) scale(1)}}
+@keyframes blink{50%{opacity:.55}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{opacity:0;transform:scale(.4) skewX(-8deg)}12%{opacity:1;transform:scale(1.12) skewX(-8deg)}
+  22%{transform:scale(1) skewX(-8deg)}80%{opacity:1;transform:scale(1.04) skewX(-8deg)}100%{opacity:0;transform:scale(1.25) skewX(-8deg)}}
+@keyframes slam{0%{transform:scale(2.2);opacity:0;filter:blur(8px)}100%{transform:scale(1);opacity:1;filter:blur(0)}}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* small window */
+@media (max-width:900px){
+  html,body{overflow:hidden}
+  main{grid-template-columns:minmax(0,1fr);overflow-y:auto;grid-auto-rows:max-content}
+  .card{overflow:visible}
+  .mapcard{order:-1}
+  .mapview{height:240px;flex:none}
+  .chips{top:64px}
+  .strip{grid-template-columns:repeat(3,1fr)}
+  .mini{margin-top:10px}
+  footer{gap:10px;padding:7px 12px}
+}
+</style>
+</head>
+<body>
+<div id="vignette"></div>
+<div id="clutchBanner">CLUTCH</div>
+<div id="announce"></div>
+<div id="death">
+  <div class="dTitle" id="dTitle"></div>
+  <div class="dSub num" id="dSub"></div>
+  <div class="dGrid">
+    <div class="dBox" id="dKillerBox"><span data-i="killedBy"></span><span id="dWIcon"></span><b class="fit" id="dKiller">—</b><small class="dWeap" id="dKWeapon"></small>
+      <img class="dFeed" id="dFeed" alt=""></div>
+    <div class="dBox" id="dTakenBox"><span data-i="dmgTaken"></span><div id="dTaken"></div></div>
+  </div>
+  <div class="dHint" id="dHint"></div>
+</div>
+<div id="toast"></div>
+<div id="ammoAlert"></div>
+<div id="shotZoom"><img alt=""></div>
+<div id="pauseBanner"><b id="pauseTitle"></b><span class="num" id="pauseTime"></span><small id="pauseInfo"></small></div>
+<canvas id="confetti"></canvas>
+<div id="waiting">
+  <div class="spinner"></div>
+  <b id="waitTitle"></b>
+  <span id="waitText"></span>
+</div>
+
+<header>
+  <div class="brand">CS2 <i>PANEL</i></div>
+  <div class="pills">
+    <span class="pill num" id="round">—</span>
+    <span class="pill" id="phase">—</span>
+    <span class="pill bomb" id="bomb" style="display:none"></span>
+    <span class="pill"><i class="dot" id="conn"></i><span id="connText"></span></span>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2 data-i="vitals"></h2>
+    <div class="vit">
+      <div class="vitem"><img src="/icons/hud/health_cross.svg" alt=""><b class="hp num fit" id="hp">—</b></div>
+      <div class="vitem arm"><img id="armorIcon" src="/icons/hud/armor.svg" alt=""><b class="num fit" id="armor">—</b></div>
+    </div>
+    <div class="hpbar"><i id="hpbar" style="width:0"></i></div>
+    <div class="row"><span data-i="money"></span><b class="num fit" id="money">—</b></div>
+    <div class="row"><span data-i="equip"></span><b class="num fit" id="equip">—</b></div>
+    <div class="spectate" id="spectate"></div>
+    <div class="inv" id="inv"></div>
+    <div class="mini num">
+      <div class="tile"><span data-i="mvp"></span><b class="fit" id="mvp">0</b></div>
+      <div class="tile"><span data-i="streak"></span><b class="fit" id="streak">0</b></div>
+      <div class="tile"><span data-i="roundKD"></span><b class="fit" id="rnd">0 / 0</b></div>
+    </div>
+  </section>
+
+  <section class="card mapcard">
+    <div class="mapview" id="mapview">
+      <img id="mapPic" alt="">
+      <div class="mapname"><b class="fit" id="bigMap">—</b><span id="bigMode"></span></div>
+      <div class="score num">
+        <small class="ct">CT</small><span class="ct" id="sCT">0</span><span class="sep">:</span><span class="t" id="sT">0</span><small class="t">T</small>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="maphint" id="mapHint"></div>
+    </div>
+    <div class="strip num">
+      <div><b class="fit" id="k">0</b><span data-i="kill"></span></div>
+      <div><b class="fit" id="a">0</b><span data-i="assist"></span></div>
+      <div><b class="fit" id="d">0</b><span data-i="death"></span></div>
+      <div><b class="fit" id="kd">—</b><span>K/D</span></div>
+      <div><b class="fit" id="hsp">—</b><span>HS %</span></div>
+      <div><b class="fit" id="adr">—</b><span>ADR</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tabs">
+      <button id="tabRec" data-tab="rec" data-i="tabRecords"></button>
+      <button id="tabVs" data-tab="vs" data-i="tabVs"></button>
+      <button id="tabRounds" data-tab="rounds" data-i="tabRounds"></button>
+    </div>
+    <div class="pane" id="roundsPane">
+      <div id="roundRows"></div>
+      <div class="vsNote" id="roundsNote"></div>
+    </div>
+    <div class="pane" id="recPane">
+      <h2 id="recTitle"></h2>
+      <div id="records"></div>
+      <div class="totals num" id="totals"></div>
+    </div>
+    <div class="pane" id="vsPane">
+      <div class="vsSum" id="vsSum"></div>
+      <div class="vsHead"><span></span><b data-i="vsGiven"></b><b data-i="vsKills"></b><b data-i="vsTaken"></b><b data-i="vsDeaths"></b></div>
+      <div id="vsRows"></div>
+      <div class="vsNote" id="vsNote"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="spacer"></span>
+  <label><span data-i="volume"></span> <input type="range" id="vol" min="0" max="1" step="0.05"></label>
+  <button id="setBtn">⚙ <span data-i="settings"></span></button>
+  <button id="testBtn" data-i="test"></button>
+  <div id="setPop">
+    <label><input type="checkbox" id="optAnn"> <span data-i="optAnn"></span></label>
+    <label><input type="checkbox" id="optHeart"> <span data-i="optHeart"></span></label>
+    <label><input type="checkbox" id="optLow"> <span data-i="optLow"></span></label>
+    <label><input type="checkbox" id="optAmmo"> <span data-i="optAmmo"></span></label>
+    <div class="setRow"><span data-i="langLabel"></span><select id="langSel" aria-label="Language"></select></div>
+    <div class="setRow"><span data-i="agentLabel"></span><select id="agentSel" aria-label="Agent"></select></div>
+    <div class="setRow"><span data-i="voiceLabel"></span><select id="voiceSel" aria-label="Voice"></select></div>
+    <button id="voiceTest" data-i="voiceTest"></button>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ================= Languages ================= */
+const I18N = {
+  az: {
+    name: 'Azərbaycan', waitTitle: 'CS2 gözlənilir…', waitText: 'Oyunu aç — panel avtomatik qoşulacaq.',
+    menuTitle: 'Menyudasan', menuText: 'Matça qoşul — statistika avtomatik başlayacaq.',
+    vitals: 'Vəziyyət', armor: 'Zireh', helmet: 'dəbilqə', money: 'Pul', equip: 'Təchizat dəyəri', spectating: 'İzləyirsən',
+    kill: 'KILL', assist: 'ASSIST', death: 'ÖLÜM', mvp: 'MVP', streak: 'SERİYA', roundKD: 'RAUND K / ZƏRƏR',
+    records: 'Şəxsi rekordlar', thisMatch: 'bu matç', tKill: 'KILL', tHs: 'HEADSHOT', tAce: 'ACE', tMatch: 'MATÇ',
+    clutchHint: 'clutch rejimi', volume: 'Səs', optAnn: 'Elanlar', optHeart: 'Ürək döyüntüsü', optLow: 'Az HP siqnalı',
+    test: 'Test', langAuto: 'Dil: CS2 ilə eyni', round: 'Raund', bomb: 'BOMBA QOYULUB', conn: 'CS2 qoşulub', noConn: 'Bağlı deyil',
+    ph: {warmup: 'Isınma', gameover: 'Matç bitdi', intermission: 'Fasilə', freezetime: 'Alış vaxtı', live: 'Canlı', over: 'Raund bitdi'},
+    newRecord: 'YENİ REKORD!', old: 'köhnə', matchOver: 'Matç bitdi', testToast: 'Bu sadəcə testdir 🙂',
+    died: 'ÖLDÜN', diedSay: 'Öldün', thisRound: 'bu raund', dmg: 'zərər', yourWeapon: 'Əlindəki silah',
+    dmgTaken: 'Sənə zərər vuranlar', hits: n => n + ' isabət', unknownKiller: 'Məlumat yoxdur',
+    conHint: 'Kimin vurduğunu görmək üçün Steam-də CS2 başlatma parametrlərinə -condebug əlavə et',
+    mapHint: 'Xəritə şəkli üçün: CS2Panel\\maps\\{map}.png',
+    rec: {kills: 'Matçda ən çox kill', hs: 'Matçda ən çox headshot', roundKills: 'Raundda ən çox kill', roundDmg: 'Raundda ən çox zərər',
+      streak: 'Ən uzun kill seriyası', mvps: 'Matçda ən çox MVP', adr: 'Ən yüksək ADR', hsPct: 'Ən yüksək HS %'},
+    noteAdr: 'min. 10 raund, matç sonunda', noteHs: 'min. 10 kill, matç sonunda',
+    modes: {competitive: 'Rəqabətli', casual: 'Casual', deathmatch: 'Deathmatch', training: 'Məşq', custom: 'Xüsusi'},
+    tiers: {2: ['İKİQAT KILL', 'İkiqat kill!'], 3: ['ÜÇQAT KILL', 'Üçqat kill!'], 4: ['DÖRDQAT KILL', 'Dördqat kill!'],
+      5: ['ACE', 'Eys!'], 6: ['DAYANDIRILMAZ', 'Dayandırılmaz!']},
+  },
+  en: {
+    name: 'English', waitTitle: 'Waiting for CS2…', waitText: 'Launch the game — the panel connects automatically.',
+    menuTitle: 'In the menu', menuText: 'Join a match — stats start automatically.',
+    vitals: 'Status', armor: 'Armor', helmet: 'helmet', money: 'Money', equip: 'Equipment value', spectating: 'Spectating',
+    kill: 'KILLS', assist: 'ASSISTS', death: 'DEATHS', mvp: 'MVP', streak: 'STREAK', roundKD: 'ROUND K / DMG',
+    records: 'Personal records', thisMatch: 'this match', tKill: 'KILLS', tHs: 'HEADSHOTS', tAce: 'ACES', tMatch: 'MATCHES',
+    clutchHint: 'clutch mode', volume: 'Volume', optAnn: 'Callouts', optHeart: 'Heartbeat', optLow: 'Low HP alert',
+    test: 'Test', langAuto: 'Language: same as CS2', round: 'Round', bomb: 'BOMB PLANTED', conn: 'CS2 connected', noConn: 'Not connected',
+    ph: {warmup: 'Warmup', gameover: 'Match over', intermission: 'Halftime', freezetime: 'Buy time', live: 'Live', over: 'Round over'},
+    newRecord: 'NEW RECORD!', old: 'old', matchOver: 'Match over', testToast: 'This is just a test 🙂',
+    died: 'ELIMINATED', diedSay: 'Eliminated', thisRound: 'this round', dmg: 'dmg', yourWeapon: 'Your weapon',
+    dmgTaken: 'Damage taken from', hits: n => n + (n === 1 ? ' hit' : ' hits'), unknownKiller: 'No data',
+    conHint: 'To see who hit you, add -condebug to the CS2 launch options in Steam',
+    mapHint: 'Map image: CS2Panel\\maps\\{map}.png',
+    rec: {kills: 'Most kills in a match', hs: 'Most headshots in a match', roundKills: 'Most kills in a round', roundDmg: 'Most damage in a round',
+      streak: 'Longest kill streak', mvps: 'Most MVPs in a match', adr: 'Highest ADR', hsPct: 'Highest HS %'},
+    noteAdr: 'min. 10 rounds, at match end', noteHs: 'min. 10 kills, at match end',
+    modes: {competitive: 'Competitive', casual: 'Casual', deathmatch: 'Deathmatch', training: 'Training', custom: 'Custom'},
+    tiers: {2: ['DOUBLE KILL', 'Double kill!'], 3: ['TRIPLE KILL', 'Triple kill!'], 4: ['QUADRA KILL', 'Quadra kill!'],
+      5: ['ACE', 'Ace!'], 6: ['UNSTOPPABLE', 'Unstoppable!']},
+  },
+  tr: {
+    name: 'Türkçe', waitTitle: 'CS2 bekleniyor…', waitText: 'Oyunu aç — panel otomatik bağlanacak.',
+    menuTitle: 'Menüdesin', menuText: 'Bir maça katıl — istatistikler otomatik başlayacak.',
+    vitals: 'Durum', armor: 'Zırh', helmet: 'kask', money: 'Para', equip: 'Ekipman değeri', spectating: 'İzliyorsun',
+    kill: 'LEŞ', assist: 'ASİST', death: 'ÖLÜM', mvp: 'MVP', streak: 'SERİ', roundKD: 'RAUNT LEŞ / HASAR',
+    records: 'Kişisel rekorlar', thisMatch: 'bu maç', tKill: 'LEŞ', tHs: 'HEADSHOT', tAce: 'ACE', tMatch: 'MAÇ',
+    clutchHint: 'clutch modu', volume: 'Ses', optAnn: 'Anonslar', optHeart: 'Kalp atışı', optLow: 'Düşük HP uyarısı',
+    test: 'Test', langAuto: 'Dil: CS2 ile aynı', round: 'Raunt', bomb: 'BOMBA KURULDU', conn: 'CS2 bağlı', noConn: 'Bağlı değil',
+    ph: {warmup: 'Isınma', gameover: 'Maç bitti', intermission: 'Devre arası', freezetime: 'Satın alma', live: 'Canlı', over: 'Raunt bitti'},
+    newRecord: 'YENİ REKOR!', old: 'eski', matchOver: 'Maç bitti', testToast: 'Bu sadece bir test 🙂',
+    died: 'ÖLDÜN', diedSay: 'Öldün', thisRound: 'bu raunt', dmg: 'hasar', yourWeapon: 'Elindeki silah',
+    dmgTaken: 'Sana hasar verenler', hits: n => n + ' isabet', unknownKiller: 'Veri yok',
+    conHint: 'Seni kimin vurduğunu görmek için Steam\'de CS2 başlatma seçeneklerine -condebug ekle',
+    mapHint: 'Harita görseli için: CS2Panel\\maps\\{map}.png',
+    rec: {kills: 'Maçta en çok leş', hs: 'Maçta en çok headshot', roundKills: 'Rauntta en çok leş', roundDmg: 'Rauntta en çok hasar',
+      streak: 'En uzun leş serisi', mvps: 'Maçta en çok MVP', adr: 'En yüksek ADR', hsPct: 'En yüksek HS %'},
+    noteAdr: 'min. 10 raunt, maç sonunda', noteHs: 'min. 10 leş, maç sonunda',
+    modes: {competitive: 'Rekabetçi', casual: 'Basit', deathmatch: 'Ölüm Maçı', training: 'Antrenman', custom: 'Özel'},
+    tiers: {2: ['ÇİFT LEŞ', 'Çift leş!'], 3: ['ÜÇLÜ LEŞ', 'Üçlü leş!'], 4: ['DÖRTLÜ LEŞ', 'Dörtlü leş!'],
+      5: ['ACE', 'Eys!'], 6: ['DURDURULAMAZ', 'Durdurulamaz!']},
+  },
+  ru: {
+    name: 'Русский', waitTitle: 'Ожидание CS2…', waitText: 'Запусти игру — панель подключится автоматически.',
+    menuTitle: 'Ты в меню', menuText: 'Зайди в матч — статистика начнётся автоматически.',
+    vitals: 'Состояние', armor: 'Броня', helmet: 'шлем', money: 'Деньги', equip: 'Стоимость снаряжения', spectating: 'Наблюдаешь',
+    kill: 'УБИЙСТВА', assist: 'ПОМОЩЬ', death: 'СМЕРТИ', mvp: 'MVP', streak: 'СЕРИЯ', roundKD: 'РАУНД У / УРОН',
+    records: 'Личные рекорды', thisMatch: 'этот матч', tKill: 'УБИЙСТВ', tHs: 'ХЕДШОТОВ', tAce: 'ЭЙСОВ', tMatch: 'МАТЧЕЙ',
+    clutchHint: 'режим клатча', volume: 'Громкость', optAnn: 'Объявления', optHeart: 'Сердцебиение', optLow: 'Сигнал мало HP',
+    test: 'Тест', langAuto: 'Язык: как в CS2', round: 'Раунд', bomb: 'БОМБА ЗАЛОЖЕНА', conn: 'CS2 подключена', noConn: 'Нет связи',
+    ph: {warmup: 'Разминка', gameover: 'Матч окончен', intermission: 'Перерыв', freezetime: 'Закупка', live: 'Идёт', over: 'Раунд окончен'},
+    newRecord: 'НОВЫЙ РЕКОРД!', old: 'было', matchOver: 'Матч окончен', testToast: 'Это просто тест 🙂',
+    died: 'ТЫ УБИТ', diedSay: 'Ты убит', thisRound: 'этот раунд', dmg: 'урон', yourWeapon: 'Твоё оружие',
+    dmgTaken: 'Урон получен от', hits: n => n + ' попад.', unknownKiller: 'Нет данных',
+    conHint: 'Чтобы видеть, кто попал, добавь -condebug в параметры запуска CS2 в Steam',
+    mapHint: 'Картинка карты: CS2Panel\\maps\\{map}.png',
+    rec: {kills: 'Больше всего убийств за матч', hs: 'Больше всего хедшотов за матч', roundKills: 'Больше всего убийств за раунд',
+      roundDmg: 'Больше всего урона за раунд', streak: 'Самая длинная серия', mvps: 'Больше всего MVP за матч', adr: 'Лучший ADR', hsPct: 'Лучший HS %'},
+    noteAdr: 'мин. 10 раундов, в конце матча', noteHs: 'мин. 10 убийств, в конце матча',
+    modes: {competitive: 'Соревновательный', casual: 'Обычный', deathmatch: 'Бой насмерть', training: 'Обучение', custom: 'Пользовательский'},
+    tiers: {2: ['ДВОЙНОЕ УБИЙСТВО', 'Двойное убийство!'], 3: ['ТРОЙНОЕ УБИЙСТВО', 'Тройное убийство!'],
+      4: ['ЧЕТВЕРНОЕ УБИЙСТВО', 'Четверное убийство!'], 5: ['ЭЙС', 'Эйс!'], 6: ['НЕУДЕРЖИМ', 'Неудержим!']},
+  },
+  uk: {
+    name: 'Українська', waitTitle: 'Очікування CS2…', waitText: 'Запусти гру — панель підключиться автоматично.',
+    menuTitle: 'Ти в меню', menuText: 'Зайди в матч — статистика почнеться автоматично.',
+    vitals: 'Стан', armor: 'Броня', helmet: 'шолом', money: 'Гроші', equip: 'Вартість спорядження', spectating: 'Спостерігаєш',
+    kill: 'ВБИВСТВА', assist: 'ДОПОМОГА', death: 'СМЕРТІ', mvp: 'MVP', streak: 'СЕРІЯ', roundKD: 'РАУНД В / ШКОДА',
+    records: 'Особисті рекорди', thisMatch: 'цей матч', tKill: 'ВБИВСТВ', tHs: 'ХЕДШОТІВ', tAce: 'ЕЙСІВ', tMatch: 'МАТЧІВ',
+    clutchHint: 'режим клатчу', volume: 'Гучність', optAnn: 'Оголошення', optHeart: 'Серцебиття', optLow: 'Сигнал мало HP',
+    test: 'Тест', langAuto: 'Мова: як у CS2', round: 'Раунд', bomb: 'БОМБУ ЗАКЛАДЕНО', conn: 'CS2 підключена', noConn: 'Немає зв\'язку',
+    ph: {warmup: 'Розминка', gameover: 'Матч завершено', intermission: 'Перерва', freezetime: 'Закупівля', live: 'Триває', over: 'Раунд завершено'},
+    newRecord: 'НОВИЙ РЕКОРД!', old: 'було', matchOver: 'Матч завершено', testToast: 'Це просто тест 🙂',
+    died: 'ТЕБЕ ВБИТО', diedSay: 'Тебе вбито', thisRound: 'цей раунд', dmg: 'шкода', yourWeapon: 'Твоя зброя',
+    dmgTaken: 'Шкоду отримано від', hits: n => n + ' влуч.', unknownKiller: 'Немає даних',
+    conHint: 'Щоб бачити, хто влучив, додай -condebug у параметри запуску CS2 у Steam',
+    mapHint: 'Зображення карти: CS2Panel\\maps\\{map}.png',
+    rec: {kills: 'Найбільше вбивств за матч', hs: 'Найбільше хедшотів за матч', roundKills: 'Найбільше вбивств за раунд',
+      roundDmg: 'Найбільше шкоди за раунд', streak: 'Найдовша серія', mvps: 'Найбільше MVP за матч', adr: 'Найкращий ADR', hsPct: 'Найкращий HS %'},
+    noteAdr: 'мін. 10 раундів, наприкінці матчу', noteHs: 'мін. 10 вбивств, наприкінці матчу',
+    modes: {competitive: 'Змагальний', casual: 'Звичайний', deathmatch: 'Бій на смерть', training: 'Навчання', custom: 'Користувацький'},
+    tiers: {2: ['ПОДВІЙНЕ ВБИВСТВО', 'Подвійне вбивство!'], 3: ['ПОТРІЙНЕ ВБИВСТВО', 'Потрійне вбивство!'],
+      4: ['ЧЕТВЕРНЕ ВБИВСТВО', 'Четверне вбивство!'], 5: ['ЕЙС', 'Ейс!'], 6: ['НЕЗУПИННИЙ', 'Незупинний!']},
+  },
+  de: {
+    name: 'Deutsch', waitTitle: 'Warte auf CS2…', waitText: 'Starte das Spiel — das Panel verbindet sich automatisch.',
+    menuTitle: 'Im Menü', menuText: 'Tritt einem Match bei — Statistiken starten automatisch.',
+    vitals: 'Status', armor: 'Rüstung', helmet: 'Helm', money: 'Geld', equip: 'Ausrüstungswert', spectating: 'Du schaust zu',
+    kill: 'KILLS', assist: 'ASSISTS', death: 'TODE', mvp: 'MVP', streak: 'SERIE', roundKD: 'RUNDE K / SCHADEN',
+    records: 'Persönliche Rekorde', thisMatch: 'dieses Match', tKill: 'KILLS', tHs: 'HEADSHOTS', tAce: 'ACES', tMatch: 'MATCHES',
+    clutchHint: 'Clutch-Modus', volume: 'Lautstärke', optAnn: 'Ansagen', optHeart: 'Herzschlag', optLow: 'Wenig-HP-Warnung',
+    test: 'Test', langAuto: 'Sprache: wie CS2', round: 'Runde', bomb: 'BOMBE GELEGT', conn: 'CS2 verbunden', noConn: 'Nicht verbunden',
+    ph: {warmup: 'Aufwärmen', gameover: 'Match vorbei', intermission: 'Halbzeit', freezetime: 'Kaufzeit', live: 'Läuft', over: 'Runde vorbei'},
+    newRecord: 'NEUER REKORD!', old: 'alt', matchOver: 'Match vorbei', testToast: 'Das ist nur ein Test 🙂',
+    died: 'ELIMINIERT', diedSay: 'Eliminiert', thisRound: 'diese Runde', dmg: 'Schaden', yourWeapon: 'Deine Waffe',
+    dmgTaken: 'Schaden erhalten von', hits: n => n + ' Treffer', unknownKiller: 'Keine Daten',
+    conHint: 'Um zu sehen, wer dich getroffen hat, füge -condebug zu den CS2-Startoptionen in Steam hinzu',
+    mapHint: 'Kartenbild: CS2Panel\\maps\\{map}.png',
+    rec: {kills: 'Meiste Kills in einem Match', hs: 'Meiste Headshots in einem Match', roundKills: 'Meiste Kills in einer Runde',
+      roundDmg: 'Meister Schaden in einer Runde', streak: 'Längste Kill-Serie', mvps: 'Meiste MVPs in einem Match', adr: 'Bester ADR', hsPct: 'Beste HS-Quote'},
+    noteAdr: 'mind. 10 Runden, bei Matchende', noteHs: 'mind. 10 Kills, bei Matchende',
+    modes: {competitive: 'Wettkampf', casual: 'Gelegenheitsspiel', deathmatch: 'Deathmatch', training: 'Training', custom: 'Benutzerdefiniert'},
+    tiers: {2: ['DOPPELKILL', 'Doppelkill!'], 3: ['DREIFACHKILL', 'Dreifachkill!'], 4: ['VIERFACHKILL', 'Vierfachkill!'],
+      5: ['ACE', 'Ace!'], 6: ['UNAUFHALTSAM', 'Unaufhaltsam!']},
+  },
+};
+// Extra strings: settings, voice choice, ammo warning, a more dramatic death announcement
+const I18N_EXTRA = {
+  az: {settings: 'Ayarlar', optAmmo: 'Mərmi xəbərdarlığı', langLabel: 'Dil', voiceLabel: 'Elan səsi', voiceAuto: 'Avto (ən canlı səs)',
+    voiceTest: 'Səsi yoxla', diedSay: 'Vuruldun!', ammo: {1: 'AZ MƏRMİ', 2: 'DOLDUR!', 3: 'MƏRMİ BİTDİ'},
+    ammoSay: {1: 'Az mərmi!', 2: 'Doldur!', 3: 'Mərmi bitdi!'}},
+  en: {settings: 'Settings', optAmmo: 'Ammo alerts', langLabel: 'Language', voiceLabel: 'Announcer voice', voiceAuto: 'Auto (most lively voice)',
+    voiceTest: 'Test voice', diedSay: 'You have been eliminated!', ammo: {1: 'LOW AMMO', 2: 'RELOAD!', 3: 'OUT OF AMMO'},
+    ammoSay: {1: 'Low ammo!', 2: 'Reload!', 3: 'Out of ammo!'}},
+  tr: {settings: 'Ayarlar', optAmmo: 'Mermi uyarısı', langLabel: 'Dil', voiceLabel: 'Anons sesi', voiceAuto: 'Otomatik (en canlı ses)',
+    voiceTest: 'Sesi dene', diedSay: 'Vuruldun!', ammo: {1: 'AZ MERMİ', 2: 'ŞARJÖR DEĞİŞTİR!', 3: 'MERMİ BİTTİ'},
+    ammoSay: {1: 'Mermi azaldı!', 2: 'Şarjör değiştir!', 3: 'Mermi bitti!'}},
+  ru: {settings: 'Настройки', optAmmo: 'Предупреждение о патронах', langLabel: 'Язык', voiceLabel: 'Голос диктора', voiceAuto: 'Авто (самый живой голос)',
+    voiceTest: 'Проверить голос', diedSay: 'Тебя убили!', ammo: {1: 'МАЛО ПАТРОНОВ', 2: 'ПЕРЕЗАРЯДКА!', 3: 'НЕТ ПАТРОНОВ'},
+    ammoSay: {1: 'Мало патронов!', 2: 'Перезаряжай!', 3: 'Патроны кончились!'}},
+  uk: {settings: 'Налаштування', optAmmo: 'Попередження про набої', langLabel: 'Мова', voiceLabel: 'Голос диктора', voiceAuto: 'Авто (найживіший голос)',
+    voiceTest: 'Перевірити голос', diedSay: 'Тебе вбили!', ammo: {1: 'МАЛО НАБОЇВ', 2: 'ПЕРЕЗАРЯДКА!', 3: 'НЕМАЄ НАБОЇВ'},
+    ammoSay: {1: 'Мало набоїв!', 2: 'Перезаряджай!', 3: 'Набої скінчились!'}},
+  de: {settings: 'Einstellungen', optAmmo: 'Munitionswarnung', langLabel: 'Sprache', voiceLabel: 'Ansagerstimme', voiceAuto: 'Auto (lebendigste Stimme)',
+    voiceTest: 'Stimme testen', diedSay: 'Ausgeschaltet!', ammo: {1: 'WENIG MUNITION', 2: 'NACHLADEN!', 3: 'KEINE MUNITION'},
+    ammoSay: {1: 'Wenig Munition!', 2: 'Nachladen!', 3: 'Keine Munition!'}},
+};
+for (const k in I18N_EXTRA) Object.assign(I18N[k], I18N_EXTRA[k]);
+// Killer + opponents table
+const I18N_VS = {
+  az: {killedBy: 'Səni öldürən', unknownWeapon: 'silah məlumatı gəlmədi', tabRecords: 'Rekordlar', tabVs: 'Rəqiblər',
+    vsGiven: 'VURDUM', vsKills: 'ÖLDÜRDÜM', vsTaken: 'VURDU', vsDeaths: 'ÖLDÜRDÜ', vsEmpty: 'Bu matçda hələ zərər məlumatı yoxdur.',
+    vsLegend: 'zərər/isabət · ✖ öldürdüm · ☠ öldürdü · R = raund'},
+  en: {killedBy: 'Killed by', unknownWeapon: 'weapon unknown', tabRecords: 'Records', tabVs: 'Opponents',
+    vsGiven: 'DEALT', vsKills: 'KILLED', vsTaken: 'TAKEN', vsDeaths: 'KILLED ME', vsEmpty: 'No damage data in this match yet.',
+    vsLegend: 'damage/hits · ✖ you killed · ☠ killed you · R = round'},
+  tr: {killedBy: 'Seni öldüren', unknownWeapon: 'silah bilgisi gelmedi', tabRecords: 'Rekorlar', tabVs: 'Rakipler',
+    vsGiven: 'VURDUM', vsKills: 'ÖLDÜRDÜM', vsTaken: 'VURDU', vsDeaths: 'ÖLDÜRDÜ', vsEmpty: 'Bu maçta henüz hasar verisi yok.',
+    vsLegend: 'hasar/isabet · ✖ öldürdüm · ☠ öldürdü · R = raunt'},
+  ru: {killedBy: 'Тебя убил', unknownWeapon: 'оружие неизвестно', tabRecords: 'Рекорды', tabVs: 'Соперники',
+    vsGiven: 'НАНЁС', vsKills: 'УБИЛ', vsTaken: 'ПОЛУЧИЛ', vsDeaths: 'УБИЛ МЕНЯ', vsEmpty: 'В этом матче пока нет данных об уроне.',
+    vsLegend: 'урон/попадания · ✖ ты убил · ☠ убил тебя · R = раунд'},
+  uk: {killedBy: 'Тебе вбив', unknownWeapon: 'зброя невідома', tabRecords: 'Рекорди', tabVs: 'Суперники',
+    vsGiven: 'ЗАВДАВ', vsKills: 'ВБИВ', vsTaken: 'ОТРИМАВ', vsDeaths: 'ВБИВ МЕНЕ', vsEmpty: 'У цьому матчі ще немає даних про шкоду.',
+    vsLegend: 'шкода/влучання · ✖ ти вбив · ☠ вбив тебе · R = раунд'},
+  de: {killedBy: 'Getötet von', unknownWeapon: 'Waffe unbekannt', tabRecords: 'Rekorde', tabVs: 'Gegner',
+    vsGiven: 'AUSGETEILT', vsKills: 'GETÖTET', vsTaken: 'ERHALTEN', vsDeaths: 'TÖTETE MICH', vsEmpty: 'Noch keine Schadensdaten in diesem Match.',
+    vsLegend: 'Schaden/Treffer · ✖ du getötet · ☠ dich getötet · R = Runde'},
+};
+for (const k in I18N_VS) Object.assign(I18N[k], I18N_VS[k]);
+const I18N_K = {
+  az: {sumKills: 'ÖLDÜRDÜM', sumTaken: 'ALDIĞIM ZƏRƏR', killersTitle: 'Səni öldürənlər', killersNone: 'Bu matçda hələ ölməmisən.',
+    killersUnknown: 'Bu ölümlərdə öldürənin adı oxunmadı (bəzəkli ad və ya o an CS2 ön planda deyildi).', killerWait: 'Öldürən gözlənilir…',
+    unknownKiller: 'Gəlmədi', vsNoGiven: 'CS2 kimə nə qədər vurduğunu oyunçuya göndərmir. Oyunçu-oyunçu zərəri yalnız matçdan sonra demo ilə görmək olar.'},
+  en: {sumKills: 'MY KILLS', sumTaken: 'DAMAGE TAKEN', killersTitle: 'Killed by', killersNone: 'You have not died this match.',
+    killersUnknown: 'Killer name could not be read for these deaths (decorative name, or CS2 was not in front).', killerWait: 'Waiting for killer…',
+    unknownKiller: 'Not received', vsNoGiven: 'CS2 does not send per-player damage to players. It is only available afterwards from the match demo.'},
+  tr: {sumKills: 'ÖLDÜRDÜĞÜM', sumTaken: 'ALDIĞIM HASAR', killersTitle: 'Seni öldürenler', killersNone: 'Bu maçta henüz ölmedin.',
+    killersUnknown: 'Bu ölümlerde öldürenin adı okunamadı (süslü isim ya da o an CS2 önde değildi).', killerWait: 'Öldüren bekleniyor…',
+    unknownKiller: 'Gelmedi', vsNoGiven: 'CS2 kime ne kadar vurduğunu oyuncuya göndermiyor. Oyuncu bazında hasar sadece maç sonrası demo ile görülebilir.'},
+  ru: {sumKills: 'МОИ УБИЙСТВА', sumTaken: 'ПОЛУЧЕННЫЙ УРОН', killersTitle: 'Тебя убили', killersNone: 'В этом матче ты ещё не умирал.',
+    killersUnknown: 'Имя убийцы не прочитано (декоративный ник или CS2 была не на переднем плане).', killerWait: 'Ждём убийцу…',
+    unknownKiller: 'Не пришло', vsNoGiven: 'CS2 не передаёт игроку урон по каждому сопернику. Это видно только потом в демо матча.'},
+  uk: {sumKills: 'МОЇ ВБИВСТВА', sumTaken: 'ОТРИМАНА ШКОДА', killersTitle: 'Тебе вбили', killersNone: 'У цьому матчі ти ще не помирав.',
+    killersUnknown: 'Ім\'я вбивці не прочитано (декоративний нік або CS2 була не на передньому плані).', killerWait: 'Чекаємо на вбивцю…',
+    unknownKiller: 'Не надійшло', vsNoGiven: 'CS2 не передає гравцю шкоду по кожному суперникові. Це видно лише потім у демо матчу.'},
+  de: {sumKills: 'MEINE KILLS', sumTaken: 'ERHALTENER SCHADEN', killersTitle: 'Getötet von', killersNone: 'Du bist in diesem Match noch nicht gestorben.',
+    killersUnknown: 'Killername nicht lesbar (verzierter Name oder CS2 war nicht im Vordergrund).', killerWait: 'Warte auf Killer…',
+    unknownKiller: 'Nicht empfangen', vsNoGiven: 'CS2 sendet Spielern keinen Schaden pro Gegner. Das gibt es nur danach in der Match-Demo.'},
+};
+for (const k in I18N_K) Object.assign(I18N[k], I18N_K[k]);
+const I18N_R = {
+  az: {tabRounds: 'Raundlar', roundWon: 'QAZANDIQ', roundLost: 'UDUZDUQ', shotSkipped: 'Şəkil çəkilmədi — CS2 ön planda deyildi.',
+    roundsEmpty: 'Hər raund bitəndə burada bir sətir çıxacaq: nəticə, kill, aldığın zərər, öldürən və CS2-nin öz zərər cədvəlinin şəkli.',
+    roundsLegend: '✖ kill · −HP aldığın zərər · ☠ öldürən · şəklə klikləsən böyüyər'},
+  en: {tabRounds: 'Rounds', roundWon: 'WON', roundLost: 'LOST', shotSkipped: 'No picture — CS2 was not in the foreground.',
+    roundsEmpty: 'After each round a line appears here: result, kills, damage taken, killer and a picture of CS2\'s own damage report.',
+    roundsLegend: '✖ kills · −HP damage taken · ☠ killer · click a picture to enlarge'},
+  tr: {tabRounds: 'Rauntlar', roundWon: 'KAZANDIK', roundLost: 'KAYBETTİK', shotSkipped: 'Görsel alınmadı — CS2 ön planda değildi.',
+    roundsEmpty: 'Her raunt bitince burada bir satır çıkacak: sonuç, leş, aldığın hasar, öldüren ve CS2\'nin kendi hasar tablosunun görseli.',
+    roundsLegend: '✖ leş · −HP aldığın hasar · ☠ öldüren · büyütmek için görsele tıkla'},
+  ru: {tabRounds: 'Раунды', roundWon: 'ПОБЕДА', roundLost: 'ПОРАЖЕНИЕ', shotSkipped: 'Снимка нет — CS2 была не на переднем плане.',
+    roundsEmpty: 'После каждого раунда здесь появится строка: итог, убийства, полученный урон, убийца и снимок отчёта об уроне из CS2.',
+    roundsLegend: '✖ убийства · −HP полученный урон · ☠ убийца · нажми на снимок, чтобы увеличить'},
+  uk: {tabRounds: 'Раунди', roundWon: 'ПЕРЕМОГА', roundLost: 'ПОРАЗКА', shotSkipped: 'Знімка немає — CS2 була не на передньому плані.',
+    roundsEmpty: 'Після кожного раунду тут з\'явиться рядок: результат, вбивства, отримана шкода, вбивця і знімок звіту про шкоду з CS2.',
+    roundsLegend: '✖ вбивства · −HP отримана шкода · ☠ вбивця · натисни на знімок, щоб збільшити'},
+  de: {tabRounds: 'Runden', roundWon: 'GEWONNEN', roundLost: 'VERLOREN', shotSkipped: 'Kein Bild — CS2 war nicht im Vordergrund.',
+    roundsEmpty: 'Nach jeder Runde erscheint hier eine Zeile: Ergebnis, Kills, erhaltener Schaden, Killer und ein Bild von CS2s eigenem Schadensbericht.',
+    roundsLegend: '✖ Kills · −HP erhaltener Schaden · ☠ Killer · Bild anklicken zum Vergrößern'},
+};
+for (const k in I18N_R) Object.assign(I18N[k], I18N_R[k]);
+const I18N_A = {
+  az: {agentLabel: 'Əsgərim', agentAuto: 'Avto (komandaya görə)', menuText: 'Matça qoşul — panel avtomatik başlayacaq'},
+  en: {agentLabel: 'My agent', agentAuto: 'Auto (by team)', menuText: 'Join a match — the panel starts automatically'},
+  tr: {agentLabel: 'Ajanım', agentAuto: 'Otomatik (takıma göre)', menuText: 'Bir maça katıl — panel otomatik başlayacak'},
+  ru: {agentLabel: 'Мой агент', agentAuto: 'Авто (по команде)', menuText: 'Зайди в матч — панель запустится сама'},
+  uk: {agentLabel: 'Мій агент', agentAuto: 'Авто (за командою)', menuText: 'Зайди в матч — панель запуститься сама'},
+  de: {agentLabel: 'Mein Agent', agentAuto: 'Auto (nach Team)', menuText: 'Tritt einem Match bei — das Panel startet automatisch'},
+};
+for (const k in I18N_A) Object.assign(I18N[k], I18N_A[k]);
+// Timeouts + round rows (without images) + killfeed reading
+const I18N_P = {
+  az: {pauseCT: 'CT FASİLƏSİ', pauseT: 'T FASİLƏSİ', pauseTech: 'TEXNİKİ FASİLƏ', pauseHalf: 'İKİNCİ YARIYA KEÇİD', pauseLeft: 'qalıb',
+    pauseLeftCT: 'CT fasilələri', pauseLeftT: 'T fasilələri', reading: 'Oxunur…',
+    roundsEmpty: 'Hər raund bitəndə burada bir sətir çıxacaq: nəticə, kill, aldığın zərər, səni öldürən və silahı.',
+    roundsLegend: '✖ kill · −HP aldığın zərər · ☠ səni öldürən və silahı'},
+  en: {pauseCT: 'CT TIMEOUT', pauseT: 'T TIMEOUT', pauseTech: 'TECHNICAL PAUSE', pauseHalf: 'HALFTIME', pauseLeft: 'left',
+    pauseLeftCT: 'CT timeouts', pauseLeftT: 'T timeouts', reading: 'Reading…',
+    roundsEmpty: 'After each round a line appears here: result, kills, damage taken, your killer and the weapon.',
+    roundsLegend: '✖ kills · −HP damage taken · ☠ your killer and weapon'},
+  tr: {pauseCT: 'CT MOLASI', pauseT: 'T MOLASI', pauseTech: 'TEKNİK MOLA', pauseHalf: 'DEVRE ARASI', pauseLeft: 'kaldı',
+    pauseLeftCT: 'CT molaları', pauseLeftT: 'T molaları', reading: 'Okunuyor…',
+    roundsEmpty: 'Her raunt bitince burada bir satır çıkacak: sonuç, leş, aldığın hasar, seni öldüren ve silahı.',
+    roundsLegend: '✖ leş · −HP aldığın hasar · ☠ seni öldüren ve silahı'},
+  ru: {pauseCT: 'ТАЙМ-АУТ CT', pauseT: 'ТАЙМ-АУТ T', pauseTech: 'ТЕХНИЧЕСКАЯ ПАУЗА', pauseHalf: 'ПЕРЕРЫВ', pauseLeft: 'осталось',
+    pauseLeftCT: 'тайм-ауты CT', pauseLeftT: 'тайм-ауты T', reading: 'Читаем…',
+    roundsEmpty: 'После каждого раунда здесь появится строка: итог, убийства, полученный урон, твой убийца и оружие.',
+    roundsLegend: '✖ убийства · −HP полученный урон · ☠ убийца и оружие'},
+  uk: {pauseCT: 'ТАЙМ-АУТ CT', pauseT: 'ТАЙМ-АУТ T', pauseTech: 'ТЕХНІЧНА ПАУЗА', pauseHalf: 'ПЕРЕРВА', pauseLeft: 'лишилось',
+    pauseLeftCT: 'тайм-аути CT', pauseLeftT: 'тайм-аути T', reading: 'Читаємо…',
+    roundsEmpty: 'Після кожного раунду тут з\'явиться рядок: результат, вбивства, отримана шкода, твій вбивця і зброя.',
+    roundsLegend: '✖ вбивства · −HP отримана шкода · ☠ вбивця і зброя'},
+  de: {pauseCT: 'CT-AUSZEIT', pauseT: 'T-AUSZEIT', pauseTech: 'TECHNISCHE PAUSE', pauseHalf: 'HALBZEIT', pauseLeft: 'übrig',
+    pauseLeftCT: 'CT-Auszeiten', pauseLeftT: 'T-Auszeiten', reading: 'Wird gelesen…',
+    roundsEmpty: 'Nach jeder Runde erscheint hier eine Zeile: Ergebnis, Kills, erhaltener Schaden, dein Killer und die Waffe.',
+    roundsLegend: '✖ Kills · −HP erhaltener Schaden · ☠ Killer und Waffe'},
+};
+for (const k in I18N_P) Object.assign(I18N[k], I18N_P[k]);
+const MODE_SHARED = {premier: 'Premier', scrimcomp2v2: 'Wingman', gungameprogressive: 'Arms Race'};
+
+/* ================= CS2 icons (extracted from the game's own files) ================= */
+function iconSrc(name){ const n = (name || '').replace(/^weapon_/, ''); return n ? '/icons/equipment/' + encodeURIComponent(n) + '.svg' : ''; }
+function imgTag(name, cls){
+  const s = iconSrc(name);
+  return s ? '<img class="' + cls + '" src="' + s + '" alt="" onerror="this.style.visibility=\'hidden\'">' : '';
+}
+function setWeaponIcon(id, name){
+  const el = $(id), key = name || '';
+  if (el.dataset.w === key) return;
+  el.dataset.w = key;
+  el.innerHTML = imgTag(name, 'wimg');
+}
+// Current weapons: main weapons one per line, grenades in one row
+function renderInv(p){
+  const box = $('inv');
+  if (!p || !p.weapons) { if (renderInv.k !== '') { renderInv.k = ''; box.innerHTML = ''; } return; }
+  const ws = Object.keys(p.weapons).map(k => p.weapons[k]);
+  const order = {Rifle: 0, SniperRifle: 0, 'Submachine Gun': 0, Shotgun: 0, 'Machine Gun': 0, Pistol: 1, Knife: 2, Taser: 2, C4: 4, StackableItem: 4};
+  const guns = ws.filter(w => !/grenade/i.test(w.type || '')).sort((a, b) => (order[a.type] ?? 3) - (order[b.type] ?? 3));
+  const nades = ws.filter(w => /grenade/i.test(w.type || ''));
+  let html = '';
+  for (const w of guns) {
+    const on = w.state === 'active';
+    let ammo = '';
+    if (w.ammo_clip_max > 1) {
+      const lowAt = Math.max(1, Math.ceil(w.ammo_clip_max * .25));
+      const cls = w.ammo_clip === 0 ? 'out' : w.ammo_clip <= lowAt ? 'low' : '';
+      ammo = '<em class="num ' + cls + '">' + w.ammo_clip + ' / ' + (w.ammo_reserve || 0) + '</em>';
+    }
+    html += '<div class="it' + (on ? ' on' : '') + '">' + imgTag(w.name, '') + '<span>' + weaponName(w.name) + '</span>' + ammo + '</div>';
+  }
+  if (nades.length) {
+    html += '<div class="nades">';
+    for (const w of nades) for (let i = 0; i < (w.ammo_reserve || 1); i++)
+      html += '<img class="' + (w.state === 'active' ? 'on' : '') + '" src="' + iconSrc(w.name) + '" alt="" title="' + weaponName(w.name) + '">';
+    html += '</div>';
+  }
+  if (renderInv.k !== html) { renderInv.k = html; box.innerHTML = html; }
+}
+
+const CS2_LANGS = {english: 'en', turkish: 'tr', russian: 'ru', ukrainian: 'uk', german: 'de'};
+const TIER_COLORS = {2: '#4fd1ff', 3: '#b47cff', 4: '#ff5ca8', 5: '#ffb020', 6: '#ff3b3b'};
+let cs2Lang = 'en', LANG = 'en', conlog = false;
+function t(k){ const d = I18N[LANG] || I18N.en; return d[k] !== undefined ? d[k] : I18N.en[k]; }
+function modeName(m){ return (t('modes') || {})[m] || MODE_SHARED[m] || m || '—'; }
+
+/* ================= Ayarlar ================= */
+const settings = Object.assign({volume: .8, announcer: true, heartbeat: true, lowSound: true, ammo: true, lang: 'auto', voice: 'auto'},
+  (() => { try { return JSON.parse(localStorage.getItem('cs2panel.settings')) || {}; } catch { return {}; } })());
+function saveSettings(){ try { localStorage.setItem('cs2panel.settings', JSON.stringify(settings)); } catch {} }
+$('vol').value = settings.volume; $('optAnn').checked = settings.announcer;
+$('optHeart').checked = settings.heartbeat; $('optLow').checked = settings.lowSound;
+$('vol').style.setProperty('--p', settings.volume * 100 + '%');
+$('vol').oninput = e => {
+  settings.volume = +e.target.value; e.target.style.setProperty('--p', settings.volume * 100 + '%');
+  if (outGain) outGain.gain.value = settings.volume; saveSettings();
+};
+$('optAnn').onchange = e => { settings.announcer = e.target.checked; saveSettings(); };
+$('optHeart').onchange = e => { settings.heartbeat = e.target.checked; saveSettings(); };
+$('optLow').onchange = e => { settings.lowSound = e.target.checked; saveSettings(); };
+$('langSel').onchange = e => { settings.lang = e.target.value; saveSettings(); applyLang(); };
+$('optAmmo').checked = settings.ammo;
+$('optAmmo').onchange = e => { settings.ammo = e.target.checked; saveSettings(); };
+$('voiceSel').onchange = e => { settings.voice = e.target.value; saveSettings(); pickVoice(); speak(null, 3); };
+$('voiceTest').onclick = () => { audio(); speak(null, 3); };
+$('setBtn').onclick = e => { e.stopPropagation(); $('setPop').classList.toggle('open'); };
+$('setPop').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => $('setPop').classList.remove('open'));
+function setTab(tab){
+  settings.tab = tab; saveSettings();
+  $('tabRec').classList.toggle('on', tab === 'rec'); $('tabVs').classList.toggle('on', tab === 'vs');
+  $('tabRounds').classList.toggle('on', tab === 'rounds');
+  $('recPane').style.display = tab === 'rec' ? '' : 'none'; $('vsPane').style.display = tab === 'vs' ? '' : 'none';
+  $('roundsPane').style.display = tab === 'rounds' ? '' : 'none';
+}
+$('tabRec').onclick = () => setTab('rec');
+$('tabVs').onclick = () => setTab('vs');
+$('tabRounds').onclick = () => setTab('rounds');
+setTab(['vs', 'rounds'].includes(settings.tab) ? settings.tab : 'rec');
+
+function applyLang(){
+  LANG = settings.lang === 'auto' ? cs2Lang : settings.lang;
+  if (!I18N[LANG]) LANG = 'en';
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  const sel = $('langSel');
+  sel.innerHTML = '';
+  const opts = [['auto', t('langAuto')]].concat(Object.keys(I18N).map(k => [k, I18N[k].name]));
+  for (const [v, label] of opts) { const o = document.createElement('option'); o.value = v; o.textContent = label; sel.append(o); }
+  sel.value = settings.lang;
+  pickVoice();
+  if (lastGs) render(lastGs, lastSelf); else showWaiting();
+  renderRecords();
+}
+function loadConfig(){
+  fetch('/config').then(r => r.json()).then(c => {
+    const l = CS2_LANGS[(c.lang || '').toLowerCase()] || 'en';
+    conlog = conlog || !!c.conlog;
+    renderVs();
+    if (l !== cs2Lang) { cs2Lang = l; applyLang(); }
+  }).catch(() => {});
+}
+
+/* ================= Sound engine =================
+   Cinematic synthesis: compressor + reverb + distortion, sub-bass hits, "braam" chords.
+   Put your own file in the CS2Panel\sounds folder (double.mp3, triple.mp3, quadra.mp3, ace.mp3,
+   unstoppable.mp3, death.mp3, clutch.mp3, heartbeat.mp3, record.mp3) and it plays instead of the synth. */
+let ac = null, outGain = null, bus = null, verbSend = null;
+function audio(){
+  if (!ac) {
+    ac = new AudioContext();
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 5; comp.attack.value = .002; comp.release.value = .3;
+    outGain = ac.createGain(); outGain.gain.value = settings.volume;
+    comp.connect(outGain).connect(ac.destination);
+    bus = ac.createGain(); bus.gain.value = .9; bus.connect(comp);
+    const verb = ac.createConvolver(); verb.buffer = makeIR(3.2, 2.6);
+    verbSend = ac.createGain(); verbSend.gain.value = 1; verbSend.connect(verb).connect(comp);
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+document.addEventListener('pointerdown', () => audio(), {once: true});
+
+function makeIR(sec, decay){
+  const len = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(2, len, ac.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = b.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return b;
+}
+const curves = {};
+function drive(amount){
+  if (curves[amount]) return curves[amount];
+  const n = 2048, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = Math.tanh(x * amount) / Math.tanh(amount); }
+  return (curves[amount] = c);
+}
+// node → quru + reverb
+function out(node, wet){
+  node.connect(bus);
+  if (wet) { const g = ac.createGain(); g.gain.value = wet; node.connect(g).connect(verbSend); }
+}
+function env(g, t, a, peak, dur){
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(peak, t + a);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+}
+function noiseBuf(sec){
+  const len = Math.floor(ac.sampleRate * sec), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+
+// Sub-bass hit (cinema "boom")
+function sub(t, f0, f1, dur, gain){
+  const o = ac.createOscillator(), g = ac.createGain(), ws = ac.createWaveShaper();
+  o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
+  ws.curve = drive(2.5);
+  env(g, t, .004, gain, dur);
+  o.connect(ws).connect(g); out(g, .15); o.start(t); o.stop(t + dur + .05);
+}
+// Filtered noise: the body of the hit, metal, wind
+function noise(t, dur, type, freq, gain, q = .8, wet = .3, attack = .002){
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf(dur + .05); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  env(g, t, attack, gain, dur);
+  s.connect(f).connect(g); out(g, wet); s.start(t); s.stop(t + dur + .05);
+}
+// Reverse swell noise: tension before the hit
+function swell(t, dur, gain){
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = noiseBuf(dur + .05); f.type = 'bandpass'; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(5000, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .02);
+  s.connect(f).connect(g); out(g, .4); s.start(t); s.stop(t + dur + .05);
+}
+// "Braam": distorted, detuned saw waves + a closing filter
+function braam(t, root, dur, gain, bright, opts = {}){
+  const ws = ac.createWaveShaper(), lp = ac.createBiquadFilter(), g = ac.createGain();
+  ws.curve = drive(opts.drive || 6); lp.type = 'lowpass'; lp.Q.value = 2;
+  lp.frequency.setValueAtTime(140, t);
+  lp.frequency.exponentialRampToValueAtTime(bright, t + .06);
+  lp.frequency.exponentialRampToValueAtTime(opts.close || 220, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .05);
+  g.gain.setValueAtTime(gain, t + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  ws.connect(lp).connect(g); out(g, .35);
+  for (const semi of (opts.chord || [0, 12, 19])) for (const cents of [-9, 0, 9]) {
+    const o = ac.createOscillator(); o.type = 'sawtooth';
+    const f = root * Math.pow(2, semi / 12);
+    o.frequency.setValueAtTime(f, t); o.detune.value = cents;
+    if (opts.bend) o.frequency.exponentialRampToValueAtTime(f * opts.bend, t + dur);
+    o.connect(ws); o.start(t); o.stop(t + dur + .05);
+  }
+}
+// Parlaq üst tonlar (ace / rekord)
+function shimmer(t, freqs, dur, gain){
+  freqs.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.value = f; o.detune.value = (i % 2 ? 6 : -6);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + .12 + i * .03); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); out(g, .7); o.start(t); o.stop(t + dur + .05);
+  });
+}
+function impact(t, power){
+  sub(t, 110, 30, 1.4 + power * .3, .9);
+  noise(t, .35, 'lowpass', 900, .55 * power, .7, .25);
+  noise(t, .18, 'highpass', 4000, .18 * power, .7, .4);
+}
+
+// ---- custom sound files ----
+let soundFiles = [];
+const soundCache = {};
+fetch('/sounds-list').then(r => r.json()).then(l => { soundFiles = l || []; }).catch(() => {});
+function customFile(name){ return soundFiles.find(f => f.replace(/\.[^.]+$/, '').toLowerCase() === name) || null; }
+function playCustom(name, gain = 1){
+  const f = customFile(name);
+  if (!f) return false;
+  const c = audio();
+  const go = buf => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = gain; s.connect(g).connect(bus); s.start(); };
+  if (soundCache[f]) go(soundCache[f]);
+  else fetch('/sounds/' + encodeURIComponent(f)).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { soundCache[f] = buf; go(buf); }).catch(() => {});
+  return true;
+}
+
+// ---- built-in effects ----
+const KILL_FILES = {2: 'double', 3: 'triple', 4: 'quadra', 5: 'ace', 6: 'unstoppable'};
+// returns true when a custom file played (no voice announcement needed)
+function stinger(n){
+  if (playCustom(KILL_FILES[Math.min(n, 6)])) return true;
+  const c = audio(), t = c.currentTime + .02;
+  if (n >= 5) {
+    swell(t, .22, .35);
+    const h = t + .22;
+    impact(h, 1.4); sub(h + .02, 70, 25, 2.5, .6);
+    braam(h, n >= 6 ? 98 : 82.4, 3.2, .42, 3800, {chord: [0, 7, 12, 19, 24]});
+    shimmer(h + .05, [659.3, 830.6, 987.8, 1318.5, 1661.2], 3, .05);
+    noise(h, 2.4, 'bandpass', 6000, .05, 3, .9, .3);
+  } else {
+    const root = {2: 55, 3: 65.4, 4: 73.4}[n];
+    impact(t, 1 + (n - 2) * .2);
+    braam(t, root, 1.6 + (n - 2) * .35, .34 + (n - 2) * .04, 1800 + (n - 2) * 700);
+    if (n >= 3) noise(t, .5, 'bandpass', 3200, .12, 6, .6);
+    if (n >= 4) { impact(t + .14, .9); braam(t + .14, root * 1.5, 1.4, .2, 2600); }
+  }
+  return false;
+}
+function deathSound(){
+  if (playCustom('death')) return true;
+  const c = audio(), t = c.currentTime + .02;
+  impact(t, 1.3); sub(t, 80, 22, 2.6, .8);
+  braam(t, 55, 2.8, .4, 2200, {chord: [0, 3, 12, 15], bend: .7, close: 120, drive: 8});
+  // ear ringing (as after a nearby explosion)
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.value = 3700;
+  g.gain.setValueAtTime(.0001, t + .15); g.gain.exponentialRampToValueAtTime(.025, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
+  o.connect(g); out(g, .5); o.start(t + .15); o.stop(t + 3.3);
+  return false;
+}
+function fanfare(){
+  if (playCustom('record')) return;
+  const c = audio(), t = c.currentTime + .02;
+  swell(t, .2, .25);
+  const h = t + .2;
+  impact(h, .9);
+  braam(h, 130.8, 2.6, .26, 3200, {chord: [0, 7, 12, 16, 19], drive: 3, close: 600});
+  shimmer(h + .1, [1046.5, 1318.5, 1568, 2093], 2.6, .05);
+}
+function clutchHit(){
+  if (playCustom('clutch')) return;
+  const c = audio(), t = c.currentTime + .02;
+  swell(t, .3, .3);
+  impact(t + .3, 1.1);
+  braam(t + .3, 41.2, 2.6, .38, 900, {chord: [0, 1, 12], close: 90, drive: 9});
+}
+function heartBeat(){
+  if (playCustom('heartbeat', .9)) return;
+  const c = audio(), t = c.currentTime + .01;
+  [[0, 62, .9], [.28, 52, .6]].forEach(([dt, f, v]) => {
+    const o = c.createOscillator(), g = c.createGain(), lp = c.createBiquadFilter();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t + dt); o.frequency.exponentialRampToValueAtTime(34, t + dt + .2);
+    lp.type = 'lowpass'; lp.frequency.value = 180;
+    env(g, t + dt, .012, v, .34);
+    o.connect(lp).connect(g); out(g, .12); o.start(t + dt); o.stop(t + dt + .4);
+    noise(t + dt, .09, 'lowpass', 160, v * .5, .7, .1);
+  });
+}
+
+// Voice announcements. Edge's neural "Natural" voices; "Multilingual" voices speak any language
+// (Turkish too) more vividly and emotionally, so auto mode prefers them.
+let voice = null, voiceLang = 'en';
+const LIVELY = /andrew|brian|guy|davis|christopher|eric|roger|steffan|ahmet|dmitry|ostap|conrad|killian|florian|babek/i;
+function allVoices(){ return 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; }
+function isMulti(v){ return /multilingual/i.test(v.name); }
+function pickVoice(){
+  const all = allVoices();
+  fillVoiceSel(all);
+  let v = settings.voice !== 'auto' ? all.find(x => x.name === settings.voice) : null;
+  if (!v) {
+    const nat = all.filter(x => /natural/i.test(x.name));
+    const mine = x => x.lang.toLowerCase().startsWith(LANG);
+    v = nat.find(x => isMulti(x) && LIVELY.test(x.name)) || nat.find(x => isMulti(x)) ||
+        nat.find(x => mine(x) && LIVELY.test(x.name)) || nat.find(mine) ||
+        all.find(mine) || nat.find(x => x.lang.startsWith('en')) || all.find(x => x.lang.startsWith('en')) || null;
+  }
+  voice = v;
+  // Which language to speak: a multilingual voice or a voice in the panel's language → the panel language, otherwise the voice's own
+  const vl = v ? v.lang.slice(0, 2).toLowerCase() : 'en';
+  voiceLang = !v || isMulti(v) || vl === LANG ? LANG : (I18N[vl] ? vl : 'en');
+}
+function fillVoiceSel(all){
+  const sel = $('voiceSel');
+  const key = all.map(v => v.name).join('|') + LANG;
+  if (sel.dataset.key === key) return;
+  sel.dataset.key = key;
+  sel.innerHTML = '';
+  const add = (val, label) => { const o = document.createElement('option'); o.value = val; o.textContent = label; sel.append(o); };
+  add('auto', t('voiceAuto'));
+  const sorted = all.slice().sort((a, b) =>
+    (isMulti(b) - isMulti(a)) || (/natural/i.test(b.name) - /natural/i.test(a.name)) || a.name.localeCompare(b.name));
+  for (const v of sorted) add(v.name, v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, ' ★'));
+  sel.value = settings.voice;
+  if (sel.value !== settings.voice) sel.value = 'auto';
+}
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = pickVoice;
+function sayText(text){
+  if (!('speechSynthesis' in window) || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  // natural voices sound best at their own pitch; slightly faster = more exciting
+  u.rate = 1.08; u.pitch = 1; u.volume = 1;
+  speechSynthesis.speak(u);
+}
+function speak(key, tierN){
+  const dict = I18N[voiceLang] || I18N.en;
+  sayText(tierN ? dict.tiers[tierN][1] : dict[key]);
+}
+function sayAmmo(level){
+  const dict = I18N[voiceLang] || I18N.en;
+  sayText(dict.ammoSay[level]);
+}
+
+/* ================= Visual effects ================= */
+function announce(n){
+  const tn = Math.min(n, 6), color = TIER_COLORS[tn], label = t('tiers')[tn][0];
+  const el = $('announce');
+  el.textContent = label; el.style.setProperty('--c', color);
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  if (settings.announcer && !stinger(n)) setTimeout(() => speak(null, tn), n >= 5 ? 420 : 180);
+  if (n >= 5) confetti(color);
+  addChip(tn, color);
+}
+const chipLog = [];
+function addChip(tn, color){
+  chipLog.unshift({tn, color, round: state.map ? state.map.round + 1 : null});
+  if (chipLog.length > 4) chipLog.pop();
+  renderChips();
+}
+function renderChips(){
+  const box = $('chips'); box.innerHTML = '';
+  for (const c of chipLog) {
+    const d = document.createElement('div');
+    d.style.setProperty('--c', c.color);
+    d.textContent = (c.round ? t('round') + ' ' + c.round + ' · ' : '') + t('tiers')[c.tn][0];
+    box.append(d);
+  }
+}
+let toastTimer;
+function toast(title, text){
+  const el = $('toast');
+  el.innerHTML = ''; const b = document.createElement('b'); b.textContent = title; el.append(b, document.createTextNode(text));
+  el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+}
+function confetti(main){
+  const cv = $('confetti'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = [main || '#ff8a1f', '#38d97f', '#5aa9ff', '#f0b232', '#ff5ca8', '#ffffff'];
+  const ps = Array.from({length: 180}, () => ({
+    x: cv.width / 2 + (Math.random() - .5) * cv.width * .3, y: cv.height * .55,
+    vx: (Math.random() - .5) * 18, vy: -Math.random() * 20 - 6, r: Math.random() * 6 + 3,
+    rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const t0 = performance.now();
+  (function frame(now){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const p of ps) {
+      p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore();
+    }
+    if (now - t0 < 3500) requestAnimationFrame(frame); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })(t0);
+}
+
+/* ================= Death screen ================= */
+let lastDeath = 0, deathTimer = null, deathInfo = null;
+const conLines = []; // [{time, kind, name, dmg, hits}]
+function weaponName(w){
+  if (!w) return '—';
+  const n = w.replace('weapon_', '');
+  if (typeof WEAPON_NAMES !== 'undefined' && WEAPON_NAMES[n]) return WEAPON_NAMES[n];
+  if (/^(knife|bayonet)/.test(n)) return n === 'knife' || n === 'knife_t' ? 'KNIFE' : n.replace(/^knife_/, '').replace(/_/g, ' ').toUpperCase() + ' KNIFE';
+  return n.replace(/_/g, ' ').toUpperCase();
+}
+
+function onDeath(){
+  if (Date.now() - lastDeath < 6000) return;
+  lastDeath = Date.now();
+  setClutch(false); setLow(false);
+  const r = liveRound != null ? liveRound : (state.map ? state.map.round : 0);
+  if (match) match.died[r] = true;
+  deathInfo = {r, round: r + 1, kills: match && match.prev ? match.prev.rk : 0, dmg: match ? match.curRoundDmg : 0, killer: null};
+  renderDeath();
+  const el = $('death');
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  if (settings.announcer && !deathSound()) setTimeout(() => speak('diedSay'), 500);
+  clearTimeout(deathTimer);
+  // CS2 sends the killer ~4 seconds later, so the screen waits for it
+  deathTimer = setTimeout(() => el.classList.remove('show'), 7000);
+  // At the moment of death, capture CS2's killfeed (top right: killer + weapon icon + you)
+  const info = deathInfo;
+  setTimeout(() => {
+    fetch('/roundshot?kind=killfeed&r=' + (r + 1)).then(res => res.ok ? res.text() : null).then(async name => {
+      if (!name) return;
+      info.feed = name;
+      if (match) match.feeds[r] = name;
+      if (deathInfo === info) renderDeath(); // "Okunuyor…"
+      // read the killer's name and weapon from the killfeed as text
+      const k = await analyzeKillfeed(name).catch(e => { console.warn(e); return null; });
+      info.analyzed = true;
+      if (!k || (!k.killer && !k.weapon)) { if (deathInfo === info) renderDeath(); return; }
+      const prev = info.killer;
+      // bomb or fall: there is no killer, so show the cause (e.g. "C4")
+      const kname = k.env ? weaponName(k.weapon) : (k.killer || (prev && prev.name) || '?');
+      info.killer = {name: kname, weapon: k.weapon || (prev && prev.weapon) || null, assister: k.assister, src: 'feed'};
+      if (match) {
+        match.killer[r] = kname; match.killerWeapon[r] = info.killer.weapon;
+        const ri = match.rounds[r];
+        if (ri) { ri.killer = kname; ri.kweapon = info.killer.weapon; }
+      }
+      if (deathInfo === info) {
+        renderDeath();
+        const el = $('death');
+        if (el.classList.contains('show')) { clearTimeout(deathTimer); deathTimer = setTimeout(() => el.classList.remove('show'), 4000); }
+        else toast(t('killedBy') + ': ' + k.killer, info.killer.weapon ? weaponName(info.killer.weapon) : '');
+      }
+      renderRounds(); renderVs();
+    }).catch(() => {});
+  }, 350);
+  // write the raw GSI + console data to a debug file (to check the format)
+  setTimeout(() => fetch('/dump').catch(() => {}), 9000);
+}
+
+// If after death CS2 points the death camera at your killer (a player on the other team),
+// GSI sends their name and weapon. If the camera goes straight to a teammate, this data does not arrive.
+function noteKiller(p){
+  if (!deathInfo || !p || !p.name || Date.now() - lastDeath > 9000) return;
+  if (!p.team || !myTeam || p.team === myTeam) return;
+  if (deathInfo.killer && deathInfo.killer.src === 'feed') return; // the killfeed result is more accurate
+  let w = null;
+  for (const k in (p.weapons || {})) if (p.weapons[k].state === 'active') w = p.weapons[k].name;
+  if (deathInfo.killer && deathInfo.killer.name === p.name && (deathInfo.killer.weapon || !w)) return;
+  deathInfo.killer = {name: p.name, weapon: w};
+  if (match) {
+    match.killer[deathInfo.r] = p.name; match.killerWeapon[deathInfo.r] = w;
+    const ri = match.rounds[deathInfo.r];
+    if (ri) { ri.killer = p.name; ri.kweapon = w; renderRounds(); }
+  }
+  renderDeath(); renderVs();
+  const el = $('death');
+  if (el.classList.contains('show')) {
+    clearTimeout(deathTimer); deathTimer = setTimeout(() => el.classList.remove('show'), 3500);
+  } else {
+    toast(t('killedBy') + ': ' + p.name, w ? weaponName(w) : '');
+  }
+}
+
+function renderDeath(){
+  if (!deathInfo) return;
+  setText('dTitle', t('died'));
+  setText('dSub', t('round') + ' ' + deathInfo.round + '   ·   ' + t('thisRound') + ': ' + deathInfo.kills + ' ' +
+    t('kill').toLowerCase() + ' · ' + deathInfo.dmg + ' ' + t('dmg'));
+  const taken = conLines.filter(l => l.kind === 'taken' && l.time > lastDeath - 4000).sort((a, b) => b.dmg - a.dmg);
+  // Killer: from GSI (name + weapon) or from the console (whoever did the most damage)
+  const k = deathInfo.killer || (taken[0] ? {name: taken[0].name, weapon: null} : null);
+  // CS2's own killfeed image (killer + weapon icon) is the most reliable source when present
+  // the image is not shown: the killfeed is captured only to turn it into text
+  $('dFeed').style.display = 'none';
+  setText('dKiller', k ? k.name : (deathInfo.feed && !deathInfo.analyzed ? t('reading') : t('unknownKiller')));
+  setWeaponIcon('dWIcon', k && k.weapon);
+  setText('dKWeapon', k && k.weapon ? weaponName(k.weapon) + (k.assister ? '  ·  + ' + k.assister : '') :
+    (k ? t('unknownWeapon') : ''));
+  const box = $('dTaken'); box.innerHTML = '';
+  for (const l of taken.slice(0, 4)) {
+    const d = document.createElement('div'); d.className = 'dLine';
+    const n = document.createElement('span'); n.textContent = l.name;
+    const v = document.createElement('em'); v.textContent = l.dmg + ' ' + t('dmg') + ' · ' + t('hits')(l.hits);
+    d.append(n, v); box.append(d);
+  }
+  $('dTakenBox').style.display = taken.length ? '' : 'none';
+  setText('dHint', k || deathInfo.feed ? '' : t('killerWait'));
+}
+
+// CS2 console summary: Damage Given to "Name" - 54 in 2 hits / Damage Taken from "Name" - 100 in 4 hits
+function onCon(line){
+  const m = line.match(/Damage (Taken from|Given to) "(.+?)" - (\d+) in (\d+) hits?/);
+  if (!m) return;
+  const kind = m[1].startsWith('Taken') ? 'taken' : 'given', name = m[2], dmg = +m[3], hits = +m[4];
+  conlog = true;
+  conLines.push({time: Date.now(), kind, name, dmg, hits});
+  while (conLines.length > 60) conLines.shift();
+  if (match && !match.warmup) {
+    const r = liveRound != null ? liveRound : (state.map ? state.map.round : 0);
+    const e = match.vs[name] || (match.vs[name] = {});
+    const rr = e[r] || (e[r] = {});
+    // CS2 may write the same round summary several times, so we overwrite instead of adding
+    rr[kind === 'taken' ? 't' : 'g'] = {dmg, hits};
+    if (kind === 'given') {
+      // When CS2 GSI does not send round damage, round damage / ADR / records come from the console
+      if (r === liveRound) match.curRoundDmg = roundDmg(r);
+      match.roundDmgMax = Math.max(match.roundDmgMax, roundDmg(r));
+      checkRecord('roundDmg', match.roundDmgMax);
+      if (recDirty) { recDirty = false; saveRecords(); }
+    }
+    renderVs();
+    if (lastGs) render(lastGs, lastSelf);
+  }
+  if ($('death').classList.contains('show')) renderDeath();
+}
+
+/* ================= Damage ================= */
+// Round damage: from GSI when sent, otherwise the sum of the console's "Damage Given to" lines
+function roundDmg(r){
+  if (r == null || !match) return 0;
+  let g = 0;
+  for (const n in match.vs) { const e = match.vs[n][r]; if (e && e.g) g += e.g.dmg; }
+  return Math.max(match.gdmg[r] || 0, g);
+}
+function matchDmg(){
+  if (!match) return 0;
+  const rs = new Set(Object.keys(match.gdmg));
+  for (const n in match.vs) for (const r in match.vs[n]) rs.add(r);
+  let s = 0;
+  for (const r of rs) s += roundDmg(+r);
+  return s;
+}
+function sumObj(o){ let s = 0; for (const k in o) s += o[k]; return s; }
+function renderVsSum(){
+  if (!match) { $('vsSum').innerHTML = ''; return; }
+  const gAll = matchDmg(), gNow = roundDmg(liveRound), tAll = sumObj(match.taken), tNow = match.taken[liveRound] || 0;
+  const box = (cls, label, all, now) => '<div class="' + cls + '"><span>' + label + '</span><b class="num">' + all +
+    '</b><small>' + t('thisRound') + ': ' + now + '</small></div>';
+  // If CS2 does not send your damage, the kill count is shown instead
+  const ms = match.ms, kAll = ms ? ms.kills : 0, kNow = match.prev ? match.prev.rk : 0;
+  let html = (gAll > 0 ? box('g', t('vsGiven'), gAll, gNow) : box('g', t('sumKills'), kAll, kNow)) +
+    box('t', t('sumTaken'), tAll, tNow);
+  // Your killers (recorded when the death camera shows the killer)
+  const ks = {};
+  for (const r in match.killer) {
+    const n = match.killer[r], o = ks[n] || (ks[n] = {n, c: 0, w: [], r: []});
+    o.c++; o.r.push(+r + 1);
+    const w = match.killerWeapon[r]; if (w && !o.w.includes(w)) o.w.push(w);
+  }
+  const list = Object.values(ks).sort((a, b) => b.c - a.c);
+  const deaths = Object.keys(match.died).length;
+  html += '<div class="killers"><h3>' + t('killersTitle') + ' <small>' + list.reduce((s, o) => s + o.c, 0) + ' / ' + deaths + '</small></h3>';
+  for (const o of list)
+    html += '<div class="kRow"><span>' + esc(o.n) + '</span><em>' + o.w.map(w => imgTag(w, 'kw')).join('') + '</em>' +
+      '<small>R' + o.r.join(', R') + '</small><b class="d num">' + o.c + '×</b></div>';
+  const known = list.reduce((s, o) => s + o.c, 0);
+  if (!deaths) html += '<div class="kNone">' + t('killersNone') + '</div>';
+  else if (known < deaths) html += '<div class="kNone">' + (deaths - known) + ' × ' + t('killersUnknown') + '</div>';
+  html += '</div>';
+  if (renderVsSum.h !== html) { renderVsSum.h = html; $('vsSum').innerHTML = html; }
+}
+
+/* ================= Killfeed recognition: killer + weapon (as text, no image) ================= */
+// CS2 shows this only on screen. At the moment of death the killfeed is captured, then:
+//  1) Windows OCR returns the words and their positions → the line with your name is found and the killer's name is read
+//  2) the white icon between that name and yours is compared pixel by pixel with CS2's own weapon icons
+let myName = null;
+// img.decode() can hang in a hidden window, so load with onload
+const loadImage = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; });
+// weapon names as in CS2
+const WEAPON_NAMES = {galilar: 'GALIL AR', m4a1_silencer: 'M4A1-S', m4a1_silencer_off: 'M4A1-S', m4a1: 'M4A4', usp_silencer: 'USP-S',
+  usp_silencer_off: 'USP-S', hkp2000: 'P2000', sg556: 'SG 553', mp5sd: 'MP5-SD', cz75a: 'CZ75-AUTO', deagle: 'DESERT EAGLE',
+  elite: 'DUAL BERETTAS', fiveseven: 'FIVE-SEVEN', ssg08: 'SSG 08', bizon: 'PP-BIZON', mac10: 'MAC-10', revolver: 'R8 REVOLVER',
+  incgrenade: 'INCENDIARY', molotov: 'MOLOTOV', hegrenade: 'HE GRENADE', taser: 'ZEUS x27', ak47: 'AK-47', aug: 'AUG',
+  awp: 'AWP', famas: 'FAMAS', g3sg1: 'G3SG1', scar20: 'SCAR-20', glock: 'GLOCK-18', p250: 'P250', tec9: 'TEC-9', mp7: 'MP7',
+  mp9: 'MP9', ump45: 'UMP-45', p90: 'P90', nova: 'NOVA', xm1014: 'XM1014', sawedoff: 'SAWED-OFF', mag7: 'MAG-7',
+  m249: 'M249', negev: 'NEGEV', c4: 'C4', planted_c4: 'C4', flashbang: 'FLASHBANG', smokegrenade: 'SMOKE', decoy: 'DECOY',
+  inferno: 'MOLOTOV', firebomb: 'MOLOTOV', world: 'WORLD', worldent: 'WORLD', trigger_hurt: 'WORLD', stomp_damage: 'STOMP',
+  prop_exploding_barrel: 'BARREL', p2000: 'P2000', melee: 'MELEE', knifegg: 'KNIFE', dronegun: 'SENTRY'};
+// deaths without a killer (bomb, fire, fall)
+const ENV_WEAPONS = /^(planted_c4|c4|world|worldent|trigger_hurt)$/;
+const normName = s => (s || '').toLowerCase().replace(/0/g, 'o').replace(/[1|!i]/g, 'l').replace(/5/g, 's').replace(/[^a-z0-9а-яёğüşöçə]/gi, '');
+function nameSim(a, b){
+  a = normName(a); b = normName(b);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const m = a.length, n = b.length, d = [];
+  for (let i = 0; i <= m; i++) { d[i] = [i]; }
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - d[m][n] / Math.max(m, n);
+}
+const GW = 60, GH = 20;
+// map the bounding box of pixels where on(x,y) is true to a GW×GH grid (each cell = coverage share)
+function toGrid(on, x0, y0, w, h){
+  const g = new Float32Array(GW * GH);
+  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+    const ax = x0 + gx * w / GW, bx = x0 + (gx + 1) * w / GW, ay = y0 + gy * h / GH, by = y0 + (gy + 1) * h / GH;
+    let c = 0, t = 0;
+    for (let y = Math.floor(ay); y < Math.ceil(by); y++) for (let x = Math.floor(ax); x < Math.ceil(bx); x++) { t++; if (on(x, y)) c++; }
+    g[gy * GW + gx] = t ? c / t : 0;
+  }
+  return g;
+}
+function bbox(on, x0, y0, x1, y1){
+  let a = x1, b = y1, c = x0 - 1, d = y0 - 1;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) if (on(x, y)) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > d) d = y; }
+  return c < a ? null : {x: a, y: b, w: c - a + 1, h: d - b + 1};
+}
+let iconSet = null, iconSetPromise = null;
+// load once; all concurrent calls wait for the same (complete) result
+function loadIconSet(){
+  if (!iconSetPromise) iconSetPromise = buildIconSet().catch(e => { iconSetPromise = null; throw e; });
+  return iconSetPromise;
+}
+async function buildIconSet(){
+  const names = await (await fetch('/equipment-list')).json();
+  // icons that never appear in the killfeed (chicken/pet, spray, armour, etc.); C4, fire and fall are KEPT
+  const notWeapon = /^(ammobox|clothing|customplayer|disconnect|flair|grenadepack|healthshot|defuser|kevlar|helmet|armor|assaultsuit|heavy_armor|pet|spray|movelinear|flashbang_assist|prop_exploding_barrel)/;
+  const list = [];
+  for (const n of names.filter(n => !notWeapon.test(n))) {
+    try {
+      let svg = await (await fetch('/icons/equipment/' + n + '.svg')).text();
+      const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1];
+      const p = vb ? vb.split(/[ ,]+/).map(Number) : [0, 0, 100, 40];
+      const H = 60, Wd = Math.max(1, Math.round(H * p[2] / p[3]));
+      svg = svg.replace(/<svg\b[^>]*>/, tag => '<svg width="' + Wd + '" height="' + H + '"' +
+        tag.slice(4).replace(/\s(width|height)="[^"]*"/g, ''));
+      const url = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
+      const im = await loadImage(url); URL.revokeObjectURL(url);
+      const cv = document.createElement('canvas'); cv.width = Wd; cv.height = H;
+      const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, Wd, H);
+      const D = cx.getImageData(0, 0, Wd, H).data;
+      const on = (x, y) => x >= 0 && y >= 0 && x < Wd && y < H && D[(y * Wd + x) * 4 + 3] > 110;
+      const b = bbox(on, 0, 0, Wd, H);
+      if (!b) continue;
+      const grid = toGrid(on, b.x, b.y, b.w, b.h);
+      const flip = toGrid((x, y) => on(b.x + b.w - 1 - (x - b.x), y), b.x, b.y, b.w, b.h);
+      list.push({n, aspect: b.w / b.h, grid, flip});
+    } catch {}
+  }
+  iconSet = list; return list;
+}
+function gridScore(a, b){ let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return 1 - s / a.length; }
+
+// Killfeed analysis (independent of your name):
+//  1) find lines with a white icon on the right; CS2 highlights your death line with a red background → pick it
+//  2) the widest white block on the line = the weapon icon → compare with the CS2 icons
+//  3) the area left of the icon = the killer → OCR only that area (in the mode that drops the red background)
+async function analyzeKillfeed(file){
+  const im = await loadImage('/roundshots/' + encodeURIComponent(file));
+  const W = im.width, H = im.height;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+  const D = cx.getImageData(0, 0, W, H).data;
+  const px = (x, y) => (y * W + x) * 4;
+  const white = (x, y) => { const i = px(x, y); return Math.min(D[i], D[i + 1], D[i + 2]) >= 200; };
+  const xs = Math.floor(W * .3);
+  // 1) horizontal bands with white pixels (killfeed lines)
+  const rows = [];
+  for (let y = 0; y < H; y++) { let c = 0; for (let x = xs; x < W; x++) if (white(x, y)) c++; rows.push(c); }
+  const bands = [];
+  let st = -1, gap = 0;
+  for (let y = 0; y <= H; y++) {
+    const v = y < H ? rows[y] : 0;
+    if (v >= 2) { if (st < 0) st = y; gap = 0; }
+    else if (st >= 0 && ++gap > 3) { const e = y - gap + 1; if (e - st >= 6 && e - st <= 40) bands.push([st, e]); st = -1; gap = 0; }
+  }
+  if (!bands.length) return null;
+  // how red the line's background is (non-white pixels)
+  const redness = ([a, b]) => {
+    let r = 0, g = 0, n = 0;
+    for (let y = a; y < b; y += 2) for (let x = xs; x < W; x += 3) { if (white(x, y)) continue; const i = px(x, y); r += D[i]; g += D[i + 1]; n++; }
+    return n ? (r - g) / n : 0;
+  };
+  bands.forEach(b => b.red = redness(b));
+  const maxRed = Math.max(...bands.map(b => b.red));
+  // the lowest (newest) red-highlighted line; otherwise the lowest line
+  const cand = bands.filter(b => b.red >= maxRed - 8);
+  const band = cand[cand.length - 1];
+  const [y0, y1] = band, bh = y1 - y0;
+  // 2) white blocks on the line → the widest is the weapon
+  const cols = [];
+  for (let x = xs; x < W; x++) { let c = 0; for (let y = y0; y < y1; y++) if (white(x, y)) c++; cols.push(c); }
+  const blobs = [];
+  st = -1; gap = 0;
+  for (let i = 0; i <= cols.length; i++) {
+    const v = i < cols.length ? cols[i] : 0;
+    if (v > 0) { if (st < 0) st = i; gap = 0; }
+    else if (st >= 0 && ++gap >= 3) { blobs.push([xs + st, xs + i - gap + 1]); st = -1; gap = 0; }
+  }
+  blobs.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
+  let weapon = null, score = 0, wx = null;
+  if (blobs.length) {
+    const b = bbox(white, blobs[0][0], Math.max(0, y0 - 2), blobs[0][1], Math.min(H, y1 + 2));
+    if (b && b.w >= 10) {
+      wx = b.x;
+      const g = toGrid(white, b.x, b.y, b.w, b.h), asp = b.w / b.h;
+      for (const ic of await loadIconSet()) {
+        const sc = Math.max(gridScore(g, ic.grid), gridScore(g, ic.flip)) - Math.abs(Math.log(asp / ic.aspect)) * .35;
+        if (sc > score) { score = sc; weapon = ic.n; }
+      }
+    }
+  }
+  // 3) killer: OCR the area left of the icon (deaths such as bomb or fall have no killer)
+  let killer = null, assister = null;
+  const env = weapon && score > .6 && ENV_WEAPONS.test(weapon);
+  if (wx != null && !env) {
+    const ox = Math.max(0, wx - 300), ow = wx - 2 - ox, oy = Math.max(0, y0 - 6), oh = Math.min(H - oy, bh + 12);
+    try {
+      // plain names read well at threshold 150; a second try at 110 for dark or decorated names
+      const ocr = thr => fetch('/ocr?mode=gb&thr=' + thr + '&scale=3&file=' + encodeURIComponent(file) +
+        '&x=' + ox + '&y=' + oy + '&w=' + ow + '&h=' + oh).then(r => r.json());
+      let words = await ocr(150);
+      if (!words.some(w => w.t.length >= 3)) words = await ocr(110);
+      const ws = words.sort((a, b) => a.x - b.x).map(w => w.t);
+      // "killer + assister": if "+" comes first, the killer's name (e.g. a fancy font) was not read
+      const plus = ws.indexOf('+');
+      killer = (plus >= 0 ? ws.slice(0, plus) : ws).join(' ').trim() || null;
+      assister = plus >= 0 ? ws.slice(plus + 1).join(' ').trim() || null : null;
+    } catch {}
+  }
+  return {killer, assister, env, weapon: weapon && score > .6 ? 'weapon_' + weapon : null, score};
+}
+
+/* ================= Rounds: one row per round ================= */
+// At the end of a round CS2 shows who hit whom, how many times and for how much, only at the top of the screen.
+// When the round ends the app captures that area (only if CS2 is in the foreground) and keeps it here.
+let lastRoundPhase = null;
+function roundEnded(r, winTeam, team){
+  if (r == null || !match) return;
+  const m = match;
+  const info = m.rounds[r] || (m.rounds[r] = {r});
+  info.won = winTeam && team ? winTeam === team : null;
+  info.kills = m.rk[r] || 0;
+  info.taken = m.taken[r] || 0;
+  info.died = !!m.died[r];
+  info.killer = m.killer[r] || null;
+  info.kweapon = m.killerWeapon[r] || null;
+  renderRounds();
+  // the markers appear right after the round ends; wait a little, then capture
+  setTimeout(() => {
+    fetch('/roundshot?r=' + (r + 1)).then(res => res.ok ? res.text() : null).then(name => {
+      if (name) { info.shot = name; } else { info.noShot = true; }
+      renderRounds();
+    }).catch(() => {});
+  }, 1500);
+}
+function renderRounds(){
+  const list = match ? Object.values(match.rounds).sort((a, b) => b.r - a.r) : [];
+  let html = '';
+  for (const x of list) {
+    const res = x.won == null ? '' : '<b class="' + (x.won ? 'g' : 't') + '">' + (x.won ? t('roundWon') : t('roundLost')) + '</b>';
+    let line = '<span>✖ ' + x.kills + '</span><span class="t">−' + x.taken + ' HP</span>';
+    if (x.died) line += '<span class="d">☠ ' + (x.killer ? esc(x.killer) : '') + (x.kweapon ? ' ' + imgTag(x.kweapon, 'kw') : '') + '</span>';
+    if (x.died && x.kweapon) line += '<span class="dim">' + weaponName(x.kweapon) + '</span>';
+    html += '<div class="rRow"><div class="rTop num"><u>R' + (x.r + 1) + '</u>' + res + line + '</div>' +
+      '</div>';
+  }
+  if (renderRounds.h !== html) { renderRounds.h = html; $('roundRows').innerHTML = html; }
+  setText('roundsNote', list.length ? t('roundsLegend') : t('roundsEmpty'));
+}
+// Enlarge the image on click
+document.addEventListener('click', e => {
+  const img = e.target.closest && e.target.closest('.rShot');
+  const box = $('shotZoom');
+  if (img) { box.querySelector('img').src = img.src; box.classList.add('show'); e.stopPropagation(); }
+  else if (box.classList.contains('show')) box.classList.remove('show');
+});
+
+/* ================= Opponents table (whole match) ================= */
+// Kills: ≥100 damage to an opponent = you killed them; the remaining kills (GSI round kill count) go to
+// the players you damaged most. Deaths: the killer from GSI, or whoever did you the most damage that round.
+function vsStats(){
+  const rows = {};
+  if (!match) return rows;
+  const row = n => rows[n] || (rows[n] = {name: n, g: 0, gh: 0, k: 0, t: 0, th: 0, d: 0, rounds: {}});
+  const rounds = new Set();
+  for (const n in match.vs) for (const r in match.vs[n]) rounds.add(+r);
+  for (const r in match.killer) rounds.add(+r);
+  for (const r of rounds) {
+    const ents = Object.keys(match.vs).filter(n => match.vs[n][r]).map(n => ({n, e: match.vs[n][r]}));
+    // kill bölgüsü
+    let left = match.rk[r] || 0;
+    const kills = {};
+    const given = ents.filter(x => x.e.g && x.e.g.dmg > 0).sort((a, b) => b.e.g.dmg - a.e.g.dmg);
+    for (const x of given) if (x.e.g.dmg >= 100 && left > 0) { kills[x.n] = 1; left--; }
+    for (const x of given) if (!kills[x.n] && left > 0) { kills[x.n] = 1; left--; }
+    // ölüm
+    let killer = match.killer[r] || null;
+    if (!killer && match.died[r]) {
+      const tk = ents.filter(x => x.e.t && x.e.t.dmg > 0).sort((a, b) => b.e.t.dmg - a.e.t.dmg)[0];
+      if (tk) killer = tk.n;
+    }
+    for (const x of ents) {
+      const o = row(x.n), rr = {g: x.e.g || null, t: x.e.t || null, k: !!kills[x.n], d: killer === x.n};
+      if (rr.g) { o.g += rr.g.dmg; o.gh += rr.g.hits; }
+      if (rr.t) { o.t += rr.t.dmg; o.th += rr.t.hits; }
+      if (rr.k) o.k++;
+      if (rr.d) o.d++;
+      o.rounds[r] = rr;
+    }
+    if (killer && !ents.find(x => x.n === killer)) { const o = row(killer); o.d++; o.rounds[r] = {g: null, t: null, k: false, d: true}; }
+  }
+  return rows;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+function renderVs(){
+  // The table shows only players with real damage data (console); killers are in the list above
+  const rows = Object.values(vsStats()).filter(o => o.g > 0 || o.t > 0)
+    .sort((a, b) => (b.g + b.k * 100) - (a.g + a.k * 100));
+  let html = '';
+  for (const o of rows) {
+    let chips = '';
+    for (const r of Object.keys(o.rounds).map(Number).sort((a, b) => a - b)) {
+      const x = o.rounds[r];
+      chips += '<i><u>R' + (r + 1) + '</u>' +
+        (x.g ? '<b class="g">+' + x.g.dmg + '<small>/' + x.g.hits + '</small></b>' : '') +
+        (x.k ? '<b class="k">✖</b>' : '') +
+        (x.t ? '<b class="t">−' + x.t.dmg + '<small>/' + x.t.hits + '</small></b>' : '') +
+        (x.d ? '<b class="d">☠</b>' : '') + '</i>';
+    }
+    html += '<div class="vsRow"><div class="vsMain num"><span>' + esc(o.name) + '</span>' +
+      '<b class="g">' + o.g + '<small>/' + o.gh + '</small></b><b class="k">' + o.k + '</b>' +
+      '<b class="t">' + o.t + '<small>/' + o.th + '</small></b><b class="d">' + o.d + '</b></div>' +
+      '<div class="vsChips num">' + chips + '</div></div>';
+  }
+  if (renderVs.h !== html) { renderVs.h = html; $('vsRows').innerHTML = html; }
+  // The per-player damage table fills only when CS2 writes a damage summary to the console (it does not in normal games)
+  document.querySelector('.vsHead').style.display = rows.length ? '' : 'none';
+  setText('vsNote', rows.length ? t('vsLegend') : t('vsNoGiven'));
+  $('vsNote').classList.remove('warn');
+  renderVsSum();
+}
+
+/* ================= Ammo warning ================= */
+// level: 0 normal, 1 low ammo (≤25% of the magazine), 2 magazine empty (reserve left), 3 completely out
+let lastWeaponType = null;
+const ammoState = {key: null, level: 0};
+const AMMO_FILES = {1: 'ammo_low', 2: 'reload', 3: 'no_ammo'};
+function checkAmmo(w){
+  const gun = w && w.ammo_clip_max > 1 && !/knife|grenade|c4/i.test(w.type || '');
+  if (!gun) { ammoState.key = null; ammoState.level = 0; return; }
+  const clip = w.ammo_clip, res = w.ammo_reserve || 0;
+  const lowAt = Math.max(1, Math.ceil(w.ammo_clip_max * .25));
+  const level = clip === 0 ? (res > 0 ? 2 : 3) : clip <= lowAt ? 1 : 0;
+  // switching weapons changes only the colour, with no sound
+  if (w.name !== ammoState.key) { ammoState.key = w.name; ammoState.level = level; return; }
+  if (level > ammoState.level) ammoAlert(level, clip);
+  ammoState.level = level;
+}
+let ammoTimer = null;
+function ammoAlert(level, clip){
+  if (!settings.ammo) return;
+  const el = $('ammoAlert');
+  el.textContent = t('ammo')[level] + (level === 1 ? '  ·  ' + clip : '');
+  el.classList.toggle('red', level >= 2);
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(ammoTimer); ammoTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  if (!settings.announcer) return;
+  if (!playCustom(AMMO_FILES[level])) { ammoSound(level); setTimeout(() => sayAmmo(level), 120); }
+}
+function ammoSound(level){
+  const c = audio(), t0 = c.currentTime + .01;
+  if (level === 1) {
+    // two metal "ticks", like an emptying magazine
+    [0, .11].forEach(dt => { noise(t0 + dt, .05, 'bandpass', 5200, .35, 8, .25); noise(t0 + dt, .04, 'bandpass', 1900, .2, 5, .1); });
+  } else {
+    // dry trigger: click + muffled thud
+    noise(t0, .04, 'highpass', 3500, .5, 1, .2);
+    noise(t0 + .07, .06, 'bandpass', 2400, .3, 6, .2);
+    sub(t0 + .07, 120, 50, .35, .45);
+    if (level === 3) braam(t0 + .1, 49, 1.1, .2, 900, {chord: [0, 1], close: 120});
+  }
+}
+
+/* ================= Clutch (HP ≤ 20 olanda avtomatik) ================= */
+const CLUTCH_HP = 20;
+const clutch = {active: false};
+let hbTimer = null, curHealth = 100;
+function setClutch(on){
+  if (on === clutch.active) return;
+  clutch.active = on;
+  document.body.classList.toggle('clutch', on);
+  document.body.classList.toggle('lowhp', on);
+  clearTimeout(hbTimer);
+  if (on) {
+    if (settings.lowSound) clutchHit();
+    hbTimer = setTimeout(hbLoop, 900);
+  }
+}
+function hbLoop(){
+  if (!clutch.active) return;
+  // slow, heavy heartbeat: ~54 bpm at 20 HP, ~64 bpm at 1 HP
+  const hp = Math.max(1, Math.min(CLUTCH_HP, curHealth));
+  const bpm = 54 + (CLUTCH_HP - hp) * .5;
+  document.documentElement.style.setProperty('--beat', (60 / bpm).toFixed(2) + 's');
+  if (settings.heartbeat) heartBeat();
+  hbTimer = setTimeout(hbLoop, 60000 / bpm);
+}
+function setLow(on){ if (!on) setClutch(false); }
+
+/* ================= Rekordlar ================= */
+const REC_DEFS = [
+  {key: 'kills'}, {key: 'hs'}, {key: 'roundKills'}, {key: 'roundDmg'}, {key: 'streak'}, {key: 'mvps'},
+  {key: 'adr', note: 'noteAdr'}, {key: 'hsPct', note: 'noteHs', suffix: '%'},
+];
+let records = {version: 1, modes: {}, totals: {kills: 0, hs: 0, aces: 0, matches: 0}};
+let recDirty = false, saveTimer = null;
+fetch('/records').then(r => r.json()).then(d => {
+  if (d && d.version) { records = d; records.modes = d.modes || {}; records.totals = Object.assign({kills: 0, hs: 0, aces: 0, matches: 0}, d.totals); }
+  if (match) match.base = JSON.parse(JSON.stringify(records.modes[match.mode] || {}));
+  renderRecords();
+}).catch(() => {});
+function saveRecords(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { fetch('/records', {method: 'POST', body: JSON.stringify(records)}).catch(() => {}); }, 800);
+}
+function modeRec(){ return records.modes[match.mode] || (records.modes[match.mode] = {}); }
+function checkRecord(key, v){
+  if (!(v > 0)) return;
+  const r = modeRec(), old = r[key];
+  if (old && v <= old.v) return;
+  r[key] = {v, date: new Date().toISOString().slice(0, 10), map: match.map};
+  recDirty = true;
+  const base = match.base[key];
+  if (base && v > base.v && !match.broken[key]) {
+    match.broken[key] = true;
+    const sfx = (REC_DEFS.find(d => d.key === key) || {}).suffix || '';
+    setTimeout(() => {
+      confetti('#38d97f'); if (settings.announcer) fanfare();
+      toast(t('newRecord'), t('rec')[key] + ': ' + v + sfx + '  (' + t('old') + ': ' + base.v + sfx + ')');
+    }, 1800);
+  }
+}
+
+/* ================= Match tracking ================= */
+const state = {map: null};
+let match = null, lastMsg = 0, lastGs = null, lastSelf = false, lastWeapon = null;
+let wasSelfAlive = false, liveRound = null, myTeam = null;
+
+function newMatch(map, partial){
+  return {key: map.name + '|' + map.mode, map: map.name, mode: map.mode, warmup: map.phase === 'warmup', partial,
+    hs: 0, streak: 0, bestStreak: 0, roundKillsMax: 0, roundDmgMax: 0, roundsPlayed: 0, dmgTotal: 0,
+    curRound: map.round, curRoundDmg: 0, prev: null, ms: null, broken: {}, finalized: false,
+    // per opponent: vs[name][round] = {g: {dmg, hits}, t: {dmg, hits}}; rk[round] = my kills; killer[round] = who killed me
+    vs: {}, rk: {}, died: {}, killer: {},
+    // gdmg[round] = damage from GSI (CS2 sometimes omits it); taken[round] = damage taken, live from HP drops
+    gdmg: {}, taken: {}, lastHp: null, lastHpRound: null, killerWeapon: {}, rounds: {}, feeds: {},
+    base: JSON.parse(JSON.stringify(records.modes[map.mode] || {}))};
+}
+function commitRound(){
+  if (match.warmup) return;
+  match.roundsPlayed++; match.dmgTotal += match.curRoundDmg; match.curRoundDmg = 0;
+}
+
+function onGsi(gs){
+  lastMsg = Date.now();
+  const map = gs.map, p = gs.player, prov = gs.provider, round = gs.round;
+  state.map = map || null;
+  if (!map) { wasSelfAlive = false; lastGs = gs; lastSelf = false; render(gs, false); return; }
+
+  if (!match || match.key !== map.name + '|' + map.mode) match = newMatch(map, map.round > 0);
+  if (map.phase === 'warmup') { if (!match.warmup) match = newMatch(map, false); }
+  else if (match.warmup) match = newMatch(map, false);
+
+  if (map.round !== match.curRound) {
+    if (map.round > match.curRound) commitRound(); else match = newMatch(map, false);
+    match.curRound = map.round;
+  }
+
+  if (round && round.phase === 'live') liveRound = map.round;
+  // Round over → capture CS2's own damage table (top area)
+  if (round && round.phase === 'over' && lastRoundPhase === 'live' && !match.warmup) roundEnded(liveRound, round.win_team, myTeam);
+  lastRoundPhase = round ? round.phase : null;
+  const self = !!(p && prov && p.steamid === prov.steamid && p.state && p.match_stats);
+  if (self) processSelf(p, map, round);
+  else {
+    // Spectating someone else during a live round → you died
+    if (wasSelfAlive && round && round.phase === 'live' && map.phase !== 'warmup') onDeath();
+    wasSelfAlive = false;
+    setLow(false);
+    noteKiller(p);
+  }
+
+  if (round && (round.phase === 'over' || round.phase === 'freezetime')) setClutch(false);
+
+  if (map.phase === 'gameover' && !match.finalized && !match.warmup) finalizeMatch();
+  if (recDirty) { recDirty = false; saveRecords(); }
+  lastGs = gs; lastSelf = self;
+  render(gs, self);
+}
+
+function processSelf(p, map, round){
+  const st = p.state, ms = p.match_stats, pv = match.prev;
+  if (pv && (ms.deaths < pv.deaths || ms.mvps < pv.mvps)) match = newMatch(map, false); // a new match on the same map
+  const prev = match.prev;
+  if (prev) {
+    const dk = ms.kills - prev.kills, dd = ms.deaths - prev.deaths;
+    if (dd > 0) { match.streak = 0; if (wasSelfAlive) onDeath(); }
+    if (dk > 0) { match.streak += dk; if (!match.warmup) { records.totals.kills += dk; recDirty = true; } }
+    if ((st.round_killhs || 0) > prev.rkhs) {
+      const d = st.round_killhs - prev.rkhs; match.hs += d;
+      if (!match.warmup) { records.totals.hs += d; recDirty = true; }
+    }
+    if ((st.round_kills || 0) > prev.rk && st.round_kills >= 2) {
+      announce(st.round_kills);
+      if (st.round_kills === 5 && !match.warmup) { records.totals.aces++; recDirty = true; }
+    }
+  }
+  if (st.health === 0 && wasSelfAlive && round && round.phase === 'live') onDeath();
+
+  match.bestStreak = Math.max(match.bestStreak, match.streak);
+  match.roundKillsMax = Math.max(match.roundKillsMax, st.round_kills || 0);
+  if (p.team) myTeam = p.team;
+  if (p.name) myName = p.name;
+  if (liveRound != null) match.rk[liveRound] = Math.max(match.rk[liveRound] || 0, st.round_kills || 0);
+  if (liveRound != null) {
+    match.gdmg[liveRound] = Math.max(match.gdmg[liveRound] || 0, st.round_totaldmg || 0);
+    // damage taken: every HP drop in the same round
+    if (match.lastHpRound === liveRound && match.lastHp != null && st.health < match.lastHp)
+      match.taken[liveRound] = (match.taken[liveRound] || 0) + (match.lastHp - st.health);
+    match.lastHp = st.health; match.lastHpRound = liveRound;
+  }
+  match.curRoundDmg = roundDmg(liveRound);
+  match.roundDmgMax = Math.max(match.roundDmgMax, match.curRoundDmg);
+  match.prev = {kills: ms.kills, deaths: ms.deaths, mvps: ms.mvps, rk: st.round_kills || 0, rkhs: st.round_killhs || 0};
+  match.ms = ms;
+
+  if (!match.warmup) {
+    checkRecord('kills', ms.kills);
+    checkRecord('mvps', ms.mvps);
+    checkRecord('roundKills', match.roundKillsMax);
+    checkRecord('roundDmg', match.roundDmgMax);
+    if (!match.partial) { checkRecord('hs', match.hs); checkRecord('streak', match.bestStreak); }
+  }
+
+  let active = null;
+  for (const k in (p.weapons || {})) if (p.weapons[k].state === 'active') active = p.weapons[k];
+  if (active) { lastWeapon = active.name; lastWeaponType = active.type; }
+  if (st.health > 0) checkAmmo(active); else ammoState.key = null;
+  curHealth = st.health;
+  wasSelfAlive = st.health > 0;
+  setClutch(st.health > 0 && st.health <= CLUTCH_HP && !match.warmup && (!round || round.phase === 'live'));
+}
+
+function finalizeMatch(){
+  match.finalized = true;
+  commitRound();
+  const ms = match.ms;
+  if (!ms) return;
+  records.totals.matches++; recDirty = true;
+  const adr = Math.round(matchDmg() / Math.max(1, match.roundsPlayed));
+  const hsp = ms.kills ? Math.round(match.hs / ms.kills * 100) : 0;
+  if (!match.partial) {
+    if (match.roundsPlayed >= 10) checkRecord('adr', adr);
+    if (ms.kills >= 10) checkRecord('hsPct', hsp);
+  }
+  setTimeout(() => toast(t('matchOver'), ms.kills + ' / ' + ms.assists + ' / ' + ms.deaths + '  ·  ADR ' + adr + '  ·  HS ' + hsp + '%'), 3500);
+}
+
+/* ================= Rendering ================= */
+function prettyMap(n){
+  if (!n) return '—';
+  return n.replace(/^(de|cs|ar|dm|gd)_/, '').split('_').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+}
+function setText(id, v){
+  const el = $(id);
+  if (el.textContent !== String(v)) { el.textContent = v; if (el.classList.contains('fit')) fit(el); }
+}
+// Shrink the font step by step until the number fits its box
+function fit(el){
+  el.style.fontSize = '';
+  const w = el.clientWidth;
+  if (!w) return;
+  let size = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > w && size > 10) { size = Math.floor(size * .92); el.style.fontSize = size + 'px'; }
+}
+function fitAll(root){ (root || document).querySelectorAll('.fit').forEach(fit); }
+let fitRaf = 0;
+addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitAll()); });
+
+// Map image: the user puts their own image in the CS2Panel\maps folder
+let mapPicFor = null;
+function loadMapPic(name){
+  if (mapPicFor === name) return;
+  mapPicFor = name;
+  const view = $('mapview'), img = $('mapPic'), exts = ['png', 'jpg', 'webp'];
+  let i = 0;
+  view.classList.remove('has');
+  img.onload = () => { if (mapPicFor === name) view.classList.add('has'); };
+  img.onerror = () => { if (mapPicFor === name && ++i < exts.length) img.src = '/maps/' + encodeURIComponent(name) + '.' + exts[i]; };
+  img.src = '/maps/' + encodeURIComponent(name) + '.' + exts[0];
+}
+
+// Agent: the one chosen in settings, otherwise the default for your last team (CT: SAS, T: Phoenix)
+function agentName(){
+  if (settings.agent && settings.agent !== 'auto') return settings.agent;
+  return myTeam === 'T' ? 'tm_phoenix' : 'ctm_sas';
+}
+function showMenuAgent(){
+  const view = $('mapview'), img = $('mapPic'), name = agentName(), key = 'agent:' + name;
+  view.classList.add('menu');
+  if (mapPicFor === key) return;
+  mapPicFor = key;
+  view.classList.remove('has');
+  img.onload = () => { if (mapPicFor === key) view.classList.add('has'); };
+  img.onerror = null;
+  img.src = '/icons/agents/' + encodeURIComponent(name) + '.png';
+}
+function agentLabel(n){
+  return (n.startsWith('ctm_') ? 'CT · ' : n.startsWith('tm_') ? 'T · ' : '') +
+    n.replace(/^c?tm_/, '').replace(/_variant/, ' ').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+fetch('/agents-list').then(r => r.json()).then(list => {
+  const sel = $('agentSel');
+  const add = (v, l) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.append(o); };
+  add('auto', t('agentAuto'));
+  for (const n of list.filter(n => /^c?tm_/.test(n))) add(n, agentLabel(n));
+  sel.value = settings.agent || 'auto';
+  sel.onchange = () => { settings.agent = sel.value; saveSettings(); mapPicFor = null; if (lastGs && !lastGs.map) showMenuAgent(); };
+}).catch(() => {});
+
+function showWaiting(){
+  const on = Date.now() - lastMsg < 25000;
+  setText('connText', on ? t('conn') : t('noConn'));
+  $('conn').classList.toggle('on', on);
+  if (!on) {
+    $('waiting').classList.remove('hide');
+    setText('waitTitle', t('waitTitle')); setText('waitText', t('waitText'));
+  }
+}
+
+function render(gs, self){
+  const map = gs.map, p = gs.player, round = gs.round;
+  setText('connText', t('conn')); $('conn').classList.add('on');
+  if (!map) {
+    // Menu: no loading curtain; your agent in place of the map, with "In the menu" below
+    $('waiting').classList.add('hide');
+    showMenuAgent();
+    setText('bigMap', t('menuTitle').toLocaleUpperCase(LANG)); // Turkish: MENÜDESİN
+    setText('bigMode', t('menuText'));
+    setText('round', '—'); setText('phase', t('menuTitle'));
+    $('bomb').style.display = 'none';
+    return;
+  }
+  $('waiting').classList.add('hide');
+  $('mapview').classList.remove('menu');
+  setText('bigMap', prettyMap(map.name).toUpperCase()); // CSS uppercase gives "MİRAGE" in Turkish
+  setText('bigMode', modeName(map.mode));
+  setText('mapHint', t('mapHint').replace('{map}', map.name));
+  loadMapPic(map.name);
+  setText('sCT', map.team_ct ? map.team_ct.score : 0);
+  setText('sT', map.team_t ? map.team_t.score : 0);
+  const myTeam = self ? p.team : null;
+  $('sCT').classList.toggle('mine', myTeam === 'CT'); $('sT').classList.toggle('mine', myTeam === 'T');
+  setText('round', t('round') + ' ' + (map.round + 1));
+  const ph = t('ph');
+  let phase = {warmup: ph.warmup, gameover: ph.gameover, intermission: ph.intermission}[map.phase];
+  if (!phase && round) phase = ph[round.phase];
+  // Timeout / technical timeout / half-time (GSI phase_countdowns)
+  const pc = gs.phase_countdowns || {};
+  const pmap = {timeout_ct: ['pauseCT', 'ct'], timeout_t: ['pauseT', ''], paused: ['pauseTech', 'tech']};
+  let pk = pmap[pc.phase] || (map.phase === 'intermission' ? ['pauseHalf', ''] : null);
+  const pb = $('pauseBanner');
+  if (pk) {
+    phase = t(pk[0]);
+    setText('pauseTitle', t(pk[0]));
+    const secs = parseFloat(pc.phase_ends_in);
+    setText('pauseTime', secs > 0 ? Math.floor(secs / 60) + ':' + String(Math.ceil(secs % 60) % 60).padStart(2, '0') : '');
+    const ct = map.team_ct || {}, tt = map.team_t || {};
+    setText('pauseInfo', ct.timeouts_remaining != null ?
+      t('pauseLeftCT') + ': ' + ct.timeouts_remaining + '   ·   ' + t('pauseLeftT') + ': ' + tt.timeouts_remaining : '');
+    pb.className = 'show ' + pk[1];
+  } else pb.className = '';
+  setText('phase', phase || map.phase || '—');
+  setText('bomb', t('bomb'));
+  $('bomb').style.display = round && round.bomb === 'planted' ? '' : 'none';
+
+  const sp = $('spectate');
+  if (self) {
+    const st = p.state, hp = st.health;
+    setText('hp', hp);
+    const bar = $('hpbar'); bar.style.width = hp + '%';
+    bar.style.background = hp > 50 ? 'var(--green)' : hp > 25 ? 'var(--t)' : 'var(--red)';
+    setText('armor', st.armor);
+    const ai = $('armorIcon'), aSrc = '/icons/hud/' + (st.helmet ? 'armor_helmet' : 'armor') + '.svg';
+    if (ai.getAttribute('src') !== aSrc) ai.setAttribute('src', aSrc);
+    ai.classList.toggle('none', !st.armor);
+    setText('money', '$' + st.money);
+    setText('equip', '$' + (st.equip_value || 0));
+    sp.style.display = 'none';
+    renderInv(p);
+  } else if (p && p.name) {
+    sp.style.display = 'block';
+    setText('spectate', t('spectating') + ': ' + p.name);
+    setText('hp', '—'); setText('armor', '—'); $('hpbar').style.width = '0';
+    renderInv(null);
+  }
+
+  const ms = match && match.ms;
+  if (ms) {
+    setText('k', ms.kills); setText('a', ms.assists); setText('d', ms.deaths);
+    setText('kd', (ms.kills / Math.max(1, ms.deaths)).toFixed(2));
+    setText('hsp', ms.kills ? (match.partial ? '~' : '') + Math.round(match.hs / ms.kills * 100) + '%' : '—');
+    const rounds = match.roundsPlayed + (match.curRoundDmg > 0 || (round && round.phase === 'live') ? 1 : 0);
+    const md = matchDmg();
+    setText('adr', rounds && (md > 0 || conlog) ? (match.partial ? '~' : '') + Math.round(md / rounds) : '—');
+    setText('mvp', ms.mvps);
+    setText('streak', match.streak);
+    setText('rnd', (match.prev ? match.prev.rk : 0) + ' / ' + match.curRoundDmg);
+  }
+  renderRecords();
+  renderChips();
+  renderVs();
+  renderRounds();
+}
+
+function renderRecords(){
+  const box = $('records');
+  const mode = match ? match.mode : null;
+  setText('recTitle', t('records') + (mode ? ' · ' + modeName(mode) : ''));
+  const rec = mode ? (records.modes[mode] || {}) : {};
+  const cur = match ? {
+    kills: match.ms ? match.ms.kills : 0, hs: match.hs, roundKills: match.roundKillsMax, roundDmg: match.roundDmgMax,
+    streak: match.bestStreak, mvps: match.ms ? match.ms.mvps : 0} : {};
+  const labels = t('rec');
+  let html = '';
+  for (const d of REC_DEFS) {
+    const r = rec[d.key], best = r ? r.v : 0, now = cur[d.key];
+    const broken = match && match.broken[d.key];
+    const pct = best && now != null ? Math.min(100, now / best * 100) : 0;
+    const note = d.note ? t(d.note) : '';
+    html += '<div class="rec' + (broken ? ' broken' : '') + '"><div class="top"><span>' + labels[d.key] + '</span><b class="num">' +
+      (r ? best + (d.suffix || '') : '—') + '</b></div>' +
+      (now != null ? '<div class="bar"><i style="width:' + pct + '%"></i></div><small>' + t('thisMatch') + ': ' + now + '</small>'
+                   : '<small>' + note + (r ? (note ? ' · ' : '') + prettyMap(r.map) + ', ' + r.date : '') + '</small>') +
+      '</div>';
+  }
+  if (renderRecords.html !== html) { renderRecords.html = html; box.innerHTML = html; }
+  const tt = records.totals;
+  const th = '<div><b class="fit">' + tt.kills + '</b><span>' + t('tKill') + '</span></div><div><b class="fit">' + tt.hs + '</b><span>' + t('tHs') + '</span></div>' +
+             '<div><b class="fit">' + tt.aces + '</b><span>' + t('tAce') + '</span></div><div><b class="fit">' + tt.matches + '</b><span>' + t('tMatch') + '</span></div>';
+  if (renderRecords.th !== th) { renderRecords.th = th; $('totals').innerHTML = th; fitAll($('totals')); }
+}
+
+/* ================= Connection ================= */
+setInterval(showWaiting, 2000);
+// prepare the weapon icons in advance so recognition is fast at the moment of death
+setTimeout(() => loadIconSet().catch(() => {}), 3000);
+loadConfig(); setInterval(loadConfig, 30000);
+applyLang();
+
+const es = new EventSource('/events');
+es.addEventListener('gsi', e => { try { onGsi(JSON.parse(e.data)); } catch (err) { console.error(err); } });
+es.addEventListener('con', e => { try { onCon(JSON.parse(e.data)); } catch {} });
+es.addEventListener('test', () => runTest());
+
+$('testBtn').onclick = () => runTest();
+
+async function runTest(){
+  audio();
+  for (const n of [2, 3, 4, 5]) { announce(n); await sleep(n === 5 ? 3600 : 2500); }
+  ammoAlert(1, 6); await sleep(2200); ammoAlert(2, 0); await sleep(2200);
+  curHealth = 14; setClutch(true); await sleep(7000); setClutch(false); curHealth = 100;
+  lastWeapon = lastWeapon || 'weapon_ak47'; lastWeaponType = lastWeaponType || 'Rifle';
+  lastDeath = 0; onDeath(); await sleep(400);
+  onCon('Damage Taken from "Test Rival" - 100 in 3 hits');
+  await sleep(4800);
+  confetti('#38d97f'); if (settings.announcer) fanfare(); toast(t('newRecord'), t('testToast'));
+}
+</script>
+</body>
+</html>
