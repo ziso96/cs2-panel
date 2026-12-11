@@ -1,7 +1,7 @@
 /*
- * CS2 Panel: a fake server for the browser demo.
- * It imitates the endpoints CS2Panel.exe serves (fetch and EventSource) in the browser
- * and sends GSI data for a short match on de_mirage.
+ * CS2 Panel — brauzer demosu üçün saxta server.
+ * CS2Panel.exe-nin verdiyi ünvanları (fetch və EventSource) brauzerdə təqlid edir
+ * və de_mirage-də gedən qısa bir matçın GSI məlumatını göndərir.
  */
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
       case "/equipment-list": return Promise.resolve(json(DEMO.equipment));
       case "/agents-list": return Promise.resolve(json(DEMO.agents));
       case "/dump": return Promise.resolve(json({ ok: true }));
-      // The demo has no screenshots: an empty response = "no image captured"
+      // Demoda ekran şəkli yoxdur: boş cavab = "şəkil çəkilmədi"
       case "/roundshot": return Promise.resolve(new Response(null, { status: 204 }));
       case "/ocr": return Promise.resolve(json([]));
     }
@@ -68,7 +68,7 @@
 
   function step() {
     game.tick++;
-    const t = game.tick % 20; // one round ≈ 20 seconds
+    const t = game.tick % 20; // bir raund ≈ 20 saniyə
     if (t === 1) {
       game.round++; game.phase = "freezetime"; game.hp = 100; game.armor = 100; game.ammo = 30;
       game.roundKills = 0; game.roundHs = 0; game.money = Math.min(16000, game.money + 1900);
@@ -88,7 +88,7 @@
       game.lastWin = win ? "T" : "CT";
       if (win) { game.t++; if (game.roundKills >= 3) game.mvps++; } else { game.ct++; }
     }
-    // After 12 rounds the match ends and the demo STOPS (it used to loop forever).
+    // 12 raunddan sonra matç bitir və demo DAYANIR (əvvəl sonsuz təkrarlanırdı).
     if (game.round >= 12 && t === 16) game.finished = true;
     return snapshot();
   }
@@ -97,9 +97,9 @@
       roundKills: 0, roundHs: 0, hp: 100, armor: 100, money: 2400, ammo: 30, ct: 0, t: 0, finished: false });
   }
 
-  // ---------- Sound: the demo starts MUTED and plays sound only after the user presses "Sound on" ----------
-  // The panel plays sounds with Web Audio (AudioContext) and speech (speechSynthesis).
-  // Every AudioContext's output goes through a "mute" GainNode, so sound can be turned off without changing the panel's code.
+  // ---------- Səs: demo SƏSSİZ başlayır, yalnız istifadəçi "Səsi aç" düyməsini basanda səslənir ----------
+  // Panel səsləri Web Audio (AudioContext) və nitq (speechSynthesis) ilə çalır.
+  // Hər AudioContext-in çıxışını bir "mute" GainNode-dan keçiririk ki, panelin kodu dəyişmədən səsi bağlaya bilək.
   let soundOn = false;
   const contexts = [];
   const RealAudioContext = window.AudioContext || window.webkitAudioContext;
@@ -129,7 +129,7 @@
     const btn = document.getElementById("demoSound");
     if (btn) btn.textContent = soundOn ? "🔊 Sound: on" : "🔇 Sound: off";
   }
-  // When the tab goes to the background (another tab, minimised window), both sound and match pause.
+  // Tab arxa fona keçəndə (başqa tab, kiçildilmiş pəncərə) həm səs, həm matç dayanır.
   document.addEventListener("visibilitychange", applySound);
 
   function wireBanner() {
@@ -149,7 +149,7 @@
       this.readyState = 1;
       this.onmessage = null;
       this.onerror = null;
-      // No new data is sent while the tab is hidden or after the match ends.
+      // Tab görünmürsə və ya matç bitibsə, yeni məlumat göndərilmir.
       this._timer = setInterval(() => {
         if (document.hidden || game.finished) return;
         this._emit("gsi", step());

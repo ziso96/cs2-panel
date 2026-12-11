@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
 body{display:flex;flex-direction:column;transition:background .4s}
 .num{font-variant-numeric:tabular-nums}
-/* JS shrinks the font when a number does not fit its box */
+/* rəqəm qutuya sığmayanda JS şrifti kiçildir */
 .fit{display:block;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 
 /* ---------- Scroll ---------- */
@@ -114,8 +114,8 @@ footer{position:relative;z-index:21;background:var(--bg)}
 #setPop select{max-width:220px}
 .setRow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 
-/* weapon silhouettes */
-/* ---------- Form elements ---------- */
+/* silah siluetləri */
+/* ---------- Form elementləri ---------- */
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;flex:none;cursor:pointer;
   border:2px solid #3a4858;border-radius:5px;background:var(--card2);display:inline-grid;place-content:center;transition:all .15s}
 input[type=checkbox]::before{content:"";width:9px;height:5px;border:solid #1a0f00;border-width:0 0 2.5px 2.5px;
@@ -137,7 +137,7 @@ input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
 #setPop .setRow span{color:var(--dim)}
 #setPop button{align-self:flex-start}
 
-/* ---------- Tabs + opponents table ---------- */
+/* ---------- Tablar + rəqiblər cədvəli ---------- */
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex:none}
 .tabs button{flex:1;background:var(--card2);color:var(--dim);border:1px solid var(--line);border-radius:9px;padding:6px 8px;
   font:inherit;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}
@@ -175,12 +175,12 @@ input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
 .rFeed{margin:6px 0;max-width:70%}
 .dFeed{display:none;margin-top:10px;max-width:min(560px,80vw);border-radius:10px;border:1px solid rgba(255,80,90,.45);box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #dKillerBox{text-align:center}
-/* menu: the agent in place of the map */
+/* menyu: xəritə yerində əsgər */
 .mapview.menu img{max-height:88%;opacity:1;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
 .mapview.menu .score,.mapview.menu .chips,.mapview.menu .maphint{display:none}
 .mapview.menu .mapname{inset:auto 0 0 0;padding:16px;align-items:center;background:linear-gradient(0deg,rgba(9,12,17,.95),transparent)}
 .mapview.menu .mapname b{font-size:clamp(30px,6.5vh,56px)}
-/* timeout notice */
+/* fasilə bildirişi */
 #pauseBanner{position:fixed;left:50%;top:44%;transform:translate(-50%,-60%);z-index:8;pointer-events:none;opacity:0;
   display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 34px 10px;border-radius:16px;
   background:rgba(20,26,36,.94);border:2px solid var(--t);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(240,178,50,.25);
@@ -207,7 +207,7 @@ input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
 .pill.warn{background:#2a1d08;border-color:#6b4a12;color:#ffd28a;cursor:pointer}
 .dWeap{display:block;color:#e9b9be;font-size:13px;letter-spacing:2px;margin-top:2px}
 
-/* CS2 icons */
+/* CS2 ikonları */
 .vit{display:flex;align-items:center;gap:20px;min-width:0}
 .vitem{display:flex;align-items:center;gap:10px;min-width:0}
 .vitem img{height:clamp(28px,5.5vh,48px);flex:none;opacity:.9}
@@ -228,7 +228,7 @@ input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
 .wimg{display:block;height:34px;max-width:100%;object-fit:contain}
 .dBox .wimg{height:clamp(44px,9vh,80px);margin:4px 0 6px;filter:sepia(1) saturate(3) hue-rotate(-30deg) brightness(1.1)}
 
-/* ammo warning */
+/* mərmi xəbərdarlığı */
 #ammoAlert{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);z-index:8;pointer-events:none;opacity:0;
   font-weight:900;font-size:clamp(26px,6vh,54px);letter-spacing:3px;padding:8px 26px;border-radius:14px;white-space:nowrap;
   color:#1a0f00;background:var(--t);box-shadow:0 0 40px rgba(240,178,50,.55);transition:opacity .2s,transform .2s}
@@ -434,7 +434,7 @@ body.clutch #clutchBanner{display:block;animation:heartText var(--beat) ease-out
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ================= Languages ================= */
+/* ================= Dillər ================= */
 const I18N = {
   az: {
     name: 'Azərbaycan', waitTitle: 'CS2 gözlənilir…', waitText: 'Oyunu aç — panel avtomatik qoşulacaq.',
@@ -563,7 +563,7 @@ const I18N = {
       5: ['ACE', 'Ace!'], 6: ['UNAUFHALTSAM', 'Unaufhaltsam!']},
   },
 };
-// Extra strings: settings, voice choice, ammo warning, a more dramatic death announcement
+// Əlavə mətnlər: ayarlar, səs seçimi, mərmi xəbərdarlığı, daha həyəcanlı ölüm elanı
 const I18N_EXTRA = {
   az: {settings: 'Ayarlar', optAmmo: 'Mərmi xəbərdarlığı', langLabel: 'Dil', voiceLabel: 'Elan səsi', voiceAuto: 'Avto (ən canlı səs)',
     voiceTest: 'Səsi yoxla', diedSay: 'Vuruldun!', ammo: {1: 'AZ MƏRMİ', 2: 'DOLDUR!', 3: 'MƏRMİ BİTDİ'},
@@ -585,7 +585,7 @@ const I18N_EXTRA = {
     ammoSay: {1: 'Wenig Munition!', 2: 'Nachladen!', 3: 'Keine Munition!'}},
 };
 for (const k in I18N_EXTRA) Object.assign(I18N[k], I18N_EXTRA[k]);
-// Killer + opponents table
+// Öldürən + rəqiblər cədvəli
 const I18N_VS = {
   az: {killedBy: 'Səni öldürən', unknownWeapon: 'silah məlumatı gəlmədi', tabRecords: 'Rekordlar', tabVs: 'Rəqiblər',
     vsGiven: 'VURDUM', vsKills: 'ÖLDÜRDÜM', vsTaken: 'VURDU', vsDeaths: 'ÖLDÜRDÜ', vsEmpty: 'Bu matçda hələ zərər məlumatı yoxdur.',
@@ -658,7 +658,7 @@ const I18N_A = {
   de: {agentLabel: 'Mein Agent', agentAuto: 'Auto (nach Team)', menuText: 'Tritt einem Match bei — das Panel startet automatisch'},
 };
 for (const k in I18N_A) Object.assign(I18N[k], I18N_A[k]);
-// Timeouts + round rows (without images) + killfeed reading
+// Fasilələr + raund sətirləri (şəkilsiz) + killfeed oxunması
 const I18N_P = {
   az: {pauseCT: 'CT FASİLƏSİ', pauseT: 'T FASİLƏSİ', pauseTech: 'TEXNİKİ FASİLƏ', pauseHalf: 'İKİNCİ YARIYA KEÇİD', pauseLeft: 'qalıb',
     pauseLeftCT: 'CT fasilələri', pauseLeftT: 'T fasilələri', reading: 'Oxunur…',
@@ -688,7 +688,7 @@ const I18N_P = {
 for (const k in I18N_P) Object.assign(I18N[k], I18N_P[k]);
 const MODE_SHARED = {premier: 'Premier', scrimcomp2v2: 'Wingman', gungameprogressive: 'Arms Race'};
 
-/* ================= CS2 icons (extracted from the game's own files) ================= */
+/* ================= CS2 ikonları (oyunun öz fayllarından çıxarılıb) ================= */
 function iconSrc(name){ const n = (name || '').replace(/^weapon_/, ''); return n ? '/icons/equipment/' + encodeURIComponent(n) + '.svg' : ''; }
 function imgTag(name, cls){
   const s = iconSrc(name);
@@ -700,7 +700,7 @@ function setWeaponIcon(id, name){
   el.dataset.w = key;
   el.innerHTML = imgTag(name, 'wimg');
 }
-// Current weapons: main weapons one per line, grenades in one row
+// Hazırkı silahlar: əsas silahlar sətir-sətir, qumbaralar bir sırada
 function renderInv(p){
   const box = $('inv');
   if (!p || !p.weapons) { if (renderInv.k !== '') { renderInv.k = ''; box.innerHTML = ''; } return; }
@@ -791,10 +791,10 @@ function loadConfig(){
   }).catch(() => {});
 }
 
-/* ================= Sound engine =================
-   Cinematic synthesis: compressor + reverb + distortion, sub-bass hits, "braam" chords.
-   Put your own file in the CS2Panel\sounds folder (double.mp3, triple.mp3, quadra.mp3, ace.mp3,
-   unstoppable.mp3, death.mp3, clutch.mp3, heartbeat.mp3, record.mp3) and it plays instead of the synth. */
+/* ================= Səs mühərriki =================
+   Kinematik sintez: kompressor + reverb + distorsiya, sub-bas zərbələri, "braam" akkordları.
+   CS2Panel\sounds qovluğuna öz faylını qoysan (double.mp3, triple.mp3, quadra.mp3, ace.mp3,
+   unstoppable.mp3, death.mp3, clutch.mp3, heartbeat.mp3, record.mp3) sintez əvəzinə o çalınır. */
 let ac = null, outGain = null, bus = null, verbSend = null;
 function audio(){
   if (!ac) {
@@ -843,7 +843,7 @@ function noiseBuf(sec){
   return b;
 }
 
-// Sub-bass hit (cinema "boom")
+// Sub-bas zərbəsi (kinoteatr "boom")
 function sub(t, f0, f1, dur, gain){
   const o = ac.createOscillator(), g = ac.createGain(), ws = ac.createWaveShaper();
   o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .6);
@@ -851,14 +851,14 @@ function sub(t, f0, f1, dur, gain){
   env(g, t, .004, gain, dur);
   o.connect(ws).connect(g); out(g, .15); o.start(t); o.stop(t + dur + .05);
 }
-// Filtered noise: the body of the hit, metal, wind
+// Süzgəcdən keçmiş küy: zərbənin "gövdəsi", metal səs, külək
 function noise(t, dur, type, freq, gain, q = .8, wet = .3, attack = .002){
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = noiseBuf(dur + .05); f.type = type; f.frequency.value = freq; f.Q.value = q;
   env(g, t, attack, gain, dur);
   s.connect(f).connect(g); out(g, wet); s.start(t); s.stop(t + dur + .05);
 }
-// Reverse swell noise: tension before the hit
+// Tərsinə şişən küy — zərbədən əvvəl gərginlik
 function swell(t, dur, gain){
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
   s.buffer = noiseBuf(dur + .05); f.type = 'bandpass'; f.Q.value = 1.2;
@@ -866,7 +866,7 @@ function swell(t, dur, gain){
   g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + .02);
   s.connect(f).connect(g); out(g, .4); s.start(t); s.stop(t + dur + .05);
 }
-// "Braam": distorted, detuned saw waves + a closing filter
+// "Braam": distorsiyalı, detun olunmuş mişar dalğaları + bağlanan süzgəc
 function braam(t, root, dur, gain, bright, opts = {}){
   const ws = ac.createWaveShaper(), lp = ac.createBiquadFilter(), g = ac.createGain();
   ws.curve = drive(opts.drive || 6); lp.type = 'lowpass'; lp.Q.value = 2;
@@ -899,7 +899,7 @@ function impact(t, power){
   noise(t, .18, 'highpass', 4000, .18 * power, .7, .4);
 }
 
-// ---- custom sound files ----
+// ---- xüsusi səs faylları ----
 let soundFiles = [];
 const soundCache = {};
 fetch('/sounds-list').then(r => r.json()).then(l => { soundFiles = l || []; }).catch(() => {});
@@ -914,9 +914,9 @@ function playCustom(name, gain = 1){
   return true;
 }
 
-// ---- built-in effects ----
+// ---- hazır effektlər ----
 const KILL_FILES = {2: 'double', 3: 'triple', 4: 'quadra', 5: 'ace', 6: 'unstoppable'};
-// returns true when a custom file played (no voice announcement needed)
+// true qaytarırsa, xüsusi fayl çalındı (səsli elan lazım deyil)
 function stinger(n){
   if (playCustom(KILL_FILES[Math.min(n, 6)])) return true;
   const c = audio(), t = c.currentTime + .02;
@@ -941,7 +941,7 @@ function deathSound(){
   const c = audio(), t = c.currentTime + .02;
   impact(t, 1.3); sub(t, 80, 22, 2.6, .8);
   braam(t, 55, 2.8, .4, 2200, {chord: [0, 3, 12, 15], bend: .7, close: 120, drive: 8});
-  // ear ringing (as after a nearby explosion)
+  // qulaqda cingilti (yaxın partlayışdan sonrakı kimi)
   const o = c.createOscillator(), g = c.createGain();
   o.type = 'sine'; o.frequency.value = 3700;
   g.gain.setValueAtTime(.0001, t + .15); g.gain.exponentialRampToValueAtTime(.025, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + 3.2);
@@ -977,8 +977,8 @@ function heartBeat(){
   });
 }
 
-// Voice announcements. Edge's neural "Natural" voices; "Multilingual" voices speak any language
-// (Turkish too) more vividly and emotionally, so auto mode prefers them.
+// Səsli elan. Edge-in neyron "Natural" səsləri; "Multilingual" səslər istənilən dildə
+// (türkcə də) daha canlı, emosional danışır — avtomatik rejimdə onlara üstünlük verilir.
 let voice = null, voiceLang = 'en';
 const LIVELY = /andrew|brian|guy|davis|christopher|eric|roger|steffan|ahmet|dmitry|ostap|conrad|killian|florian|babek/i;
 function allVoices(){ return 'speechSynthesis' in window ? speechSynthesis.getVoices() : []; }
@@ -995,7 +995,7 @@ function pickVoice(){
         all.find(mine) || nat.find(x => x.lang.startsWith('en')) || all.find(x => x.lang.startsWith('en')) || null;
   }
   voice = v;
-  // Which language to speak: a multilingual voice or a voice in the panel's language → the panel language, otherwise the voice's own
+  // Mətn hansı dildə oxunsun: çoxdilli səs və ya panel dilində səs → panel dili, əks halda səsin öz dili
   const vl = v ? v.lang.slice(0, 2).toLowerCase() : 'en';
   voiceLang = !v || isMulti(v) || vl === LANG ? LANG : (I18N[vl] ? vl : 'en');
 }
@@ -1019,7 +1019,7 @@ function sayText(text){
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   if (voice) { u.voice = voice; u.lang = voice.lang; }
-  // natural voices sound best at their own pitch; slightly faster = more exciting
+  // təbii səslər öz tonunda ən yaxşı səslənir; bir az sürətli = daha həyəcanlı
   u.rate = 1.08; u.pitch = 1; u.volume = 1;
   speechSynthesis.speak(u);
 }
@@ -1032,7 +1032,7 @@ function sayAmmo(level){
   sayText(dict.ammoSay[level]);
 }
 
-/* ================= Visual effects ================= */
+/* ================= Vizual effektlər ================= */
 function announce(n){
   const tn = Math.min(n, 6), color = TIER_COLORS[tn], label = t('tiers')[tn][0];
   const el = $('announce');
@@ -1084,7 +1084,7 @@ function confetti(main){
   })(t0);
 }
 
-/* ================= Death screen ================= */
+/* ================= Ölüm ekranı ================= */
 let lastDeath = 0, deathTimer = null, deathInfo = null;
 const conLines = []; // [{time, kind, name, dmg, hits}]
 function weaponName(w){
@@ -1107,9 +1107,9 @@ function onDeath(){
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   if (settings.announcer && !deathSound()) setTimeout(() => speak('diedSay'), 500);
   clearTimeout(deathTimer);
-  // CS2 sends the killer ~4 seconds later, so the screen waits for it
+  // CS2 öldürəni ~4 saniyə sonra göndərir — ekran onu gözləyir
   deathTimer = setTimeout(() => el.classList.remove('show'), 7000);
-  // At the moment of death, capture CS2's killfeed (top right: killer + weapon icon + you)
+  // Ölüm anında CS2-nin killfeed-ini (sağ yuxarı: öldürən + silah ikonu + sən) çək
   const info = deathInfo;
   setTimeout(() => {
     fetch('/roundshot?kind=killfeed&r=' + (r + 1)).then(res => res.ok ? res.text() : null).then(async name => {
@@ -1117,12 +1117,12 @@ function onDeath(){
       info.feed = name;
       if (match) match.feeds[r] = name;
       if (deathInfo === info) renderDeath(); // "Okunuyor…"
-      // read the killer's name and weapon from the killfeed as text
+      // killfeed-dən öldürənin adını və silahını mətn kimi çıxar
       const k = await analyzeKillfeed(name).catch(e => { console.warn(e); return null; });
       info.analyzed = true;
       if (!k || (!k.killer && !k.weapon)) { if (deathInfo === info) renderDeath(); return; }
       const prev = info.killer;
-      // bomb or fall: there is no killer, so show the cause (e.g. "C4")
+      // bomba/düşmə: öldürən oyunçu yoxdur — səbəbi yaz (məs. "C4")
       const kname = k.env ? weaponName(k.weapon) : (k.killer || (prev && prev.name) || '?');
       info.killer = {name: kname, weapon: k.weapon || (prev && prev.weapon) || null, assister: k.assister, src: 'feed'};
       if (match) {
@@ -1139,16 +1139,16 @@ function onDeath(){
       renderRounds(); renderVs();
     }).catch(() => {});
   }, 350);
-  // write the raw GSI + console data to a debug file (to check the format)
+  // xam GSI + konsol məlumatını debug faylına yaz (formatı yoxlamaq üçün)
   setTimeout(() => fetch('/dump').catch(() => {}), 9000);
 }
 
-// If after death CS2 points the death camera at your killer (a player on the other team),
-// GSI sends their name and weapon. If the camera goes straight to a teammate, this data does not arrive.
+// Öldükdən sonra CS2 ölüm kamerasını səni öldürənə yönəldirsə (rəqib komandadan oyunçu),
+// GSI onun adını və əlindəki silahı göndərir. Kamera birbaşa komanda yoldaşına keçirsə, bu məlumat gəlmir.
 function noteKiller(p){
   if (!deathInfo || !p || !p.name || Date.now() - lastDeath > 9000) return;
   if (!p.team || !myTeam || p.team === myTeam) return;
-  if (deathInfo.killer && deathInfo.killer.src === 'feed') return; // the killfeed result is more accurate
+  if (deathInfo.killer && deathInfo.killer.src === 'feed') return; // killfeed-dən gələn daha dəqiqdir
   let w = null;
   for (const k in (p.weapons || {})) if (p.weapons[k].state === 'active') w = p.weapons[k].name;
   if (deathInfo.killer && deathInfo.killer.name === p.name && (deathInfo.killer.weapon || !w)) return;
@@ -1173,10 +1173,10 @@ function renderDeath(){
   setText('dSub', t('round') + ' ' + deathInfo.round + '   ·   ' + t('thisRound') + ': ' + deathInfo.kills + ' ' +
     t('kill').toLowerCase() + ' · ' + deathInfo.dmg + ' ' + t('dmg'));
   const taken = conLines.filter(l => l.kind === 'taken' && l.time > lastDeath - 4000).sort((a, b) => b.dmg - a.dmg);
-  // Killer: from GSI (name + weapon) or from the console (whoever did the most damage)
+  // Öldürən: GSI-dən (adı + silahı) və ya konsoldan (ən çox zərər vuran)
   const k = deathInfo.killer || (taken[0] ? {name: taken[0].name, weapon: null} : null);
-  // CS2's own killfeed image (killer + weapon icon) is the most reliable source when present
-  // the image is not shown: the killfeed is captured only to turn it into text
+  // CS2-nin öz killfeed şəkli (öldürən + silah ikonu) — varsa ən etibarlı mənbə budur
+  // şəkil göstərilmir — killfeed yalnız mətnə çevirmək üçün çəkilir
   $('dFeed').style.display = 'none';
   setText('dKiller', k ? k.name : (deathInfo.feed && !deathInfo.analyzed ? t('reading') : t('unknownKiller')));
   setWeaponIcon('dWIcon', k && k.weapon);
@@ -1193,7 +1193,7 @@ function renderDeath(){
   setText('dHint', k || deathInfo.feed ? '' : t('killerWait'));
 }
 
-// CS2 console summary: Damage Given to "Name" - 54 in 2 hits / Damage Taken from "Name" - 100 in 4 hits
+// CS2 konsol xülasəsi: Damage Given to "Name" - 54 in 2 hits / Damage Taken from "Name" - 100 in 4 hits
 function onCon(line){
   const m = line.match(/Damage (Taken from|Given to) "(.+?)" - (\d+) in (\d+) hits?/);
   if (!m) return;
@@ -1205,10 +1205,10 @@ function onCon(line){
     const r = liveRound != null ? liveRound : (state.map ? state.map.round : 0);
     const e = match.vs[name] || (match.vs[name] = {});
     const rr = e[r] || (e[r] = {});
-    // CS2 may write the same round summary several times, so we overwrite instead of adding
+    // CS2 eyni raundun xülasəsini bir neçə dəfə yaza bilər — üstünə yazırıq, toplamırıq
     rr[kind === 'taken' ? 't' : 'g'] = {dmg, hits};
     if (kind === 'given') {
-      // When CS2 GSI does not send round damage, round damage / ADR / records come from the console
+      // CS2 GSI raund zərərini göndərmədikdə raund zərəri / ADR / rekord konsoldan hesablanır
       if (r === liveRound) match.curRoundDmg = roundDmg(r);
       match.roundDmgMax = Math.max(match.roundDmgMax, roundDmg(r));
       checkRecord('roundDmg', match.roundDmgMax);
@@ -1220,8 +1220,8 @@ function onCon(line){
   if ($('death').classList.contains('show')) renderDeath();
 }
 
-/* ================= Damage ================= */
-// Round damage: from GSI when sent, otherwise the sum of the console's "Damage Given to" lines
+/* ================= Zərər hesabı ================= */
+// Raund zərəri: GSI göndərirsə ondan, yoxsa konsoldakı "Damage Given to" sətirlərinin cəmindən
 function roundDmg(r){
   if (r == null || !match) return 0;
   let g = 0;
@@ -1242,11 +1242,11 @@ function renderVsSum(){
   const gAll = matchDmg(), gNow = roundDmg(liveRound), tAll = sumObj(match.taken), tNow = match.taken[liveRound] || 0;
   const box = (cls, label, all, now) => '<div class="' + cls + '"><span>' + label + '</span><b class="num">' + all +
     '</b><small>' + t('thisRound') + ': ' + now + '</small></div>';
-  // If CS2 does not send your damage, the kill count is shown instead
+  // CS2 vurduğun zərəri göndərmirsə, onun yerinə kill sayı göstərilir
   const ms = match.ms, kAll = ms ? ms.kills : 0, kNow = match.prev ? match.prev.rk : 0;
   let html = (gAll > 0 ? box('g', t('vsGiven'), gAll, gNow) : box('g', t('sumKills'), kAll, kNow)) +
     box('t', t('sumTaken'), tAll, tNow);
-  // Your killers (recorded when the death camera shows the killer)
+  // Səni öldürənlər (ölüm kamerası öldürəni göstərəndə yazılır)
   const ks = {};
   for (const r in match.killer) {
     const n = match.killer[r], o = ks[n] || (ks[n] = {n, c: 0, w: [], r: []});
@@ -1266,14 +1266,14 @@ function renderVsSum(){
   if (renderVsSum.h !== html) { renderVsSum.h = html; $('vsSum').innerHTML = html; }
 }
 
-/* ================= Killfeed recognition: killer + weapon (as text, no image) ================= */
-// CS2 shows this only on screen. At the moment of death the killfeed is captured, then:
-//  1) Windows OCR returns the words and their positions → the line with your name is found and the killer's name is read
-//  2) the white icon between that name and yours is compared pixel by pixel with CS2's own weapon icons
+/* ================= Killfeed tanıma: öldürən + silah (mətn kimi, şəkilsiz) ================= */
+// CS2 bu məlumatı yalnız ekranda göstərir. Ölüm anında killfeed çəkilir, sonra:
+//  1) Windows OCR sözləri və yerlərini verir → sənin adının olduğu sətir tapılır, öldürənin adı oxunur
+//  2) ad ilə sənin adın arasındakı ağ ikon CS2-nin öz silah ikonları ilə piksel-piksel müqayisə edilir
 let myName = null;
-// img.decode() can hang in a hidden window, so load with onload
+// img.decode() gizli pəncərədə ilişə bilər — onload ilə yüklə
 const loadImage = src => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; });
-// weapon names as in CS2
+// CS2-dəki kimi silah adları
 const WEAPON_NAMES = {galilar: 'GALIL AR', m4a1_silencer: 'M4A1-S', m4a1_silencer_off: 'M4A1-S', m4a1: 'M4A4', usp_silencer: 'USP-S',
   usp_silencer_off: 'USP-S', hkp2000: 'P2000', sg556: 'SG 553', mp5sd: 'MP5-SD', cz75a: 'CZ75-AUTO', deagle: 'DESERT EAGLE',
   elite: 'DUAL BERETTAS', fiveseven: 'FIVE-SEVEN', ssg08: 'SSG 08', bizon: 'PP-BIZON', mac10: 'MAC-10', revolver: 'R8 REVOLVER',
@@ -1283,7 +1283,7 @@ const WEAPON_NAMES = {galilar: 'GALIL AR', m4a1_silencer: 'M4A1-S', m4a1_silence
   m249: 'M249', negev: 'NEGEV', c4: 'C4', planted_c4: 'C4', flashbang: 'FLASHBANG', smokegrenade: 'SMOKE', decoy: 'DECOY',
   inferno: 'MOLOTOV', firebomb: 'MOLOTOV', world: 'WORLD', worldent: 'WORLD', trigger_hurt: 'WORLD', stomp_damage: 'STOMP',
   prop_exploding_barrel: 'BARREL', p2000: 'P2000', melee: 'MELEE', knifegg: 'KNIFE', dronegun: 'SENTRY'};
-// deaths without a killer (bomb, fire, fall)
+// öldürəni olmayan ölümlər (bomba, yanğın, düşmə)
 const ENV_WEAPONS = /^(planted_c4|c4|world|worldent|trigger_hurt)$/;
 const normName = s => (s || '').toLowerCase().replace(/0/g, 'o').replace(/[1|!i]/g, 'l').replace(/5/g, 's').replace(/[^a-z0-9а-яёğüşöçə]/gi, '');
 function nameSim(a, b){
@@ -1298,7 +1298,7 @@ function nameSim(a, b){
   return 1 - d[m][n] / Math.max(m, n);
 }
 const GW = 60, GH = 20;
-// map the bounding box of pixels where on(x,y) is true to a GW×GH grid (each cell = coverage share)
+// on(x,y) true olan piksellərin bbox-unu GW×GH şəbəkəyə sal (hər xana = örtük payı)
 function toGrid(on, x0, y0, w, h){
   const g = new Float32Array(GW * GH);
   for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
@@ -1315,14 +1315,14 @@ function bbox(on, x0, y0, x1, y1){
   return c < a ? null : {x: a, y: b, w: c - a + 1, h: d - b + 1};
 }
 let iconSet = null, iconSetPromise = null;
-// load once; all concurrent calls wait for the same (complete) result
+// bir dəfə yüklə; eyni vaxtda gələn bütün çağırışlar eyni (tam) nəticəni gözləyir
 function loadIconSet(){
   if (!iconSetPromise) iconSetPromise = buildIconSet().catch(e => { iconSetPromise = null; throw e; });
   return iconSetPromise;
 }
 async function buildIconSet(){
   const names = await (await fetch('/equipment-list')).json();
-  // icons that never appear in the killfeed (chicken/pet, spray, armour, etc.); C4, fire and fall are KEPT
+  // killfeed-də heç vaxt görünməyən ikonlar (toyuq/pet, sprey, zireh və s.) — C4, yanğın, düşmə SAXLANILIR
   const notWeapon = /^(ammobox|clothing|customplayer|disconnect|flair|grenadepack|healthshot|defuser|kevlar|helmet|armor|assaultsuit|heavy_armor|pet|spray|movelinear|flashbang_assist|prop_exploding_barrel)/;
   const list = [];
   for (const n of names.filter(n => !notWeapon.test(n))) {
@@ -1350,10 +1350,10 @@ async function buildIconSet(){
 }
 function gridScore(a, b){ let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return 1 - s / a.length; }
 
-// Killfeed analysis (independent of your name):
-//  1) find lines with a white icon on the right; CS2 highlights your death line with a red background → pick it
-//  2) the widest white block on the line = the weapon icon → compare with the CS2 icons
-//  3) the area left of the icon = the killer → OCR only that area (in the mode that drops the red background)
+// Killfeed analizi (adından asılı deyil):
+//  1) sağ hissədə ağ ikon olan sətirləri tap; sənin ölüm sətrin CS2-də qırmızı fonla vurğulanır → onu seç
+//  2) sətirdəki ən enli ağ blok = silah ikonu → CS2 ikonları ilə müqayisə
+//  3) ikonun solundakı sahə = öldürən → yalnız o sahəni OCR et (qırmızı fonu atan rejimlə)
 async function analyzeKillfeed(file){
   const im = await loadImage('/roundshots/' + encodeURIComponent(file));
   const W = im.width, H = im.height;
@@ -1363,7 +1363,7 @@ async function analyzeKillfeed(file){
   const px = (x, y) => (y * W + x) * 4;
   const white = (x, y) => { const i = px(x, y); return Math.min(D[i], D[i + 1], D[i + 2]) >= 200; };
   const xs = Math.floor(W * .3);
-  // 1) horizontal bands with white pixels (killfeed lines)
+  // 1) ağ piksel olan üfüqi zolaqlar (killfeed sətirləri)
   const rows = [];
   for (let y = 0; y < H; y++) { let c = 0; for (let x = xs; x < W; x++) if (white(x, y)) c++; rows.push(c); }
   const bands = [];
@@ -1374,7 +1374,7 @@ async function analyzeKillfeed(file){
     else if (st >= 0 && ++gap > 3) { const e = y - gap + 1; if (e - st >= 6 && e - st <= 40) bands.push([st, e]); st = -1; gap = 0; }
   }
   if (!bands.length) return null;
-  // how red the line's background is (non-white pixels)
+  // sətrin fonunun qırmızılığı (ağ olmayan piksellər)
   const redness = ([a, b]) => {
     let r = 0, g = 0, n = 0;
     for (let y = a; y < b; y += 2) for (let x = xs; x < W; x += 3) { if (white(x, y)) continue; const i = px(x, y); r += D[i]; g += D[i + 1]; n++; }
@@ -1382,11 +1382,11 @@ async function analyzeKillfeed(file){
   };
   bands.forEach(b => b.red = redness(b));
   const maxRed = Math.max(...bands.map(b => b.red));
-  // the lowest (newest) red-highlighted line; otherwise the lowest line
+  // qırmızı vurğulu sətirlərdən ən aşağıdakı (ən yeni); yoxdursa ən aşağıdakı
   const cand = bands.filter(b => b.red >= maxRed - 8);
   const band = cand[cand.length - 1];
   const [y0, y1] = band, bh = y1 - y0;
-  // 2) white blocks on the line → the widest is the weapon
+  // 2) sətirdəki ağ bloklar → ən enlisi silahdır
   const cols = [];
   for (let x = xs; x < W; x++) { let c = 0; for (let y = y0; y < y1; y++) if (white(x, y)) c++; cols.push(c); }
   const blobs = [];
@@ -1409,19 +1409,19 @@ async function analyzeKillfeed(file){
       }
     }
   }
-  // 3) killer: OCR the area left of the icon (deaths such as bomb or fall have no killer)
+  // 3) öldürən: ikonun solundakı sahəni OCR et (bomba/düşmə kimi ölümlərdə öldürən yoxdur)
   let killer = null, assister = null;
   const env = weapon && score > .6 && ENV_WEAPONS.test(weapon);
   if (wx != null && !env) {
     const ox = Math.max(0, wx - 300), ow = wx - 2 - ox, oy = Math.max(0, y0 - 6), oh = Math.min(H - oy, bh + 12);
     try {
-      // plain names read well at threshold 150; a second try at 110 for dark or decorated names
+      // adi adlar 150 həddində yaxşı oxunur; tünd/bəzəkli adlar üçün 110 ilə ikinci cəhd
       const ocr = thr => fetch('/ocr?mode=gb&thr=' + thr + '&scale=3&file=' + encodeURIComponent(file) +
         '&x=' + ox + '&y=' + oy + '&w=' + ow + '&h=' + oh).then(r => r.json());
       let words = await ocr(150);
       if (!words.some(w => w.t.length >= 3)) words = await ocr(110);
       const ws = words.sort((a, b) => a.x - b.x).map(w => w.t);
-      // "killer + assister": if "+" comes first, the killer's name (e.g. a fancy font) was not read
+      // "öldürən + köməkçi": "+" ən əvvəldədirsə, öldürənin adı (məs. bəzəkli şrift) oxunmayıb
       const plus = ws.indexOf('+');
       killer = (plus >= 0 ? ws.slice(0, plus) : ws).join(' ').trim() || null;
       assister = plus >= 0 ? ws.slice(plus + 1).join(' ').trim() || null : null;
@@ -1430,9 +1430,9 @@ async function analyzeKillfeed(file){
   return {killer, assister, env, weapon: weapon && score > .6 ? 'weapon_' + weapon : null, score};
 }
 
-/* ================= Rounds: one row per round ================= */
-// At the end of a round CS2 shows who hit whom, how many times and for how much, only at the top of the screen.
-// When the round ends the app captures that area (only if CS2 is in the foreground) and keeps it here.
+/* ================= Raundlar: hər raund üçün bir sətir ================= */
+// CS2 raund sonunda kimin kimə neçə atışla neçə zərər vurduğunu yalnız ekranın üst hissəsində göstərir.
+// Raund bitəndə proqram o hissənin şəklini çəkir (yalnız CS2 ön plandadırsa) və burada saxlanılır.
 let lastRoundPhase = null;
 function roundEnded(r, winTeam, team){
   if (r == null || !match) return;
@@ -1445,7 +1445,7 @@ function roundEnded(r, winTeam, team){
   info.killer = m.killer[r] || null;
   info.kweapon = m.killerWeapon[r] || null;
   renderRounds();
-  // the markers appear right after the round ends; wait a little, then capture
+  // nişanlar raund bitən kimi görünür; bir az gözləyib çəkirik
   setTimeout(() => {
     fetch('/roundshot?r=' + (r + 1)).then(res => res.ok ? res.text() : null).then(name => {
       if (name) { info.shot = name; } else { info.noShot = true; }
@@ -1467,7 +1467,7 @@ function renderRounds(){
   if (renderRounds.h !== html) { renderRounds.h = html; $('roundRows').innerHTML = html; }
   setText('roundsNote', list.length ? t('roundsLegend') : t('roundsEmpty'));
 }
-// Enlarge the image on click
+// Şəklə klikləyəndə böyüt
 document.addEventListener('click', e => {
   const img = e.target.closest && e.target.closest('.rShot');
   const box = $('shotZoom');
@@ -1475,9 +1475,9 @@ document.addEventListener('click', e => {
   else if (box.classList.contains('show')) box.classList.remove('show');
 });
 
-/* ================= Opponents table (whole match) ================= */
-// Kills: ≥100 damage to an opponent = you killed them; the remaining kills (GSI round kill count) go to
-// the players you damaged most. Deaths: the killer from GSI, or whoever did you the most damage that round.
+/* ================= Rəqiblər cədvəli (bütün matç boyu) ================= */
+// Kill sayı: rəqibə ≥100 zərər = sən öldürmüsən; qalan kill-lər (GSI raund kill sayı) ən çox zərər
+// vurduğun oyunçulara verilir. Ölüm: GSI-dən gələn öldürən və ya o raund sənə ən çox zərər vuran.
 function vsStats(){
   const rows = {};
   if (!match) return rows;
@@ -1513,7 +1513,7 @@ function vsStats(){
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 function renderVs(){
-  // The table shows only players with real damage data (console); killers are in the list above
+  // Cədvəl yalnız real zərər məlumatı (konsol) olan oyunçuları göstərir; öldürənlər yuxarıdakı siyahıdadır
   const rows = Object.values(vsStats()).filter(o => o.g > 0 || o.t > 0)
     .sort((a, b) => (b.g + b.k * 100) - (a.g + a.k * 100));
   let html = '';
@@ -1533,15 +1533,15 @@ function renderVs(){
       '<div class="vsChips num">' + chips + '</div></div>';
   }
   if (renderVs.h !== html) { renderVs.h = html; $('vsRows').innerHTML = html; }
-  // The per-player damage table fills only when CS2 writes a damage summary to the console (it does not in normal games)
+  // Oyunçu-oyunçu zərər cədvəli yalnız CS2 konsola zərər xülasəsi yazanda dolur (adi oyunda yazmır)
   document.querySelector('.vsHead').style.display = rows.length ? '' : 'none';
   setText('vsNote', rows.length ? t('vsLegend') : t('vsNoGiven'));
   $('vsNote').classList.remove('warn');
   renderVsSum();
 }
 
-/* ================= Ammo warning ================= */
-// level: 0 normal, 1 low ammo (≤25% of the magazine), 2 magazine empty (reserve left), 3 completely out
+/* ================= Mərmi xəbərdarlığı ================= */
+// level: 0 normal, 1 az mərmi (darağın ≤25%-i), 2 daraq boş (ehtiyat var), 3 mərmi tam bitib
 let lastWeaponType = null;
 const ammoState = {key: null, level: 0};
 const AMMO_FILES = {1: 'ammo_low', 2: 'reload', 3: 'no_ammo'};
@@ -1551,7 +1551,7 @@ function checkAmmo(w){
   const clip = w.ammo_clip, res = w.ammo_reserve || 0;
   const lowAt = Math.max(1, Math.ceil(w.ammo_clip_max * .25));
   const level = clip === 0 ? (res > 0 ? 2 : 3) : clip <= lowAt ? 1 : 0;
-  // switching weapons changes only the colour, with no sound
+  // silahı dəyişəndə yalnız rəng dəyişir, səs çıxmır
   if (w.name !== ammoState.key) { ammoState.key = w.name; ammoState.level = level; return; }
   if (level > ammoState.level) ammoAlert(level, clip);
   ammoState.level = level;
@@ -1570,10 +1570,10 @@ function ammoAlert(level, clip){
 function ammoSound(level){
   const c = audio(), t0 = c.currentTime + .01;
   if (level === 1) {
-    // two metal "ticks", like an emptying magazine
+    // iki metal "tık" — boşalan darağın səsi kimi
     [0, .11].forEach(dt => { noise(t0 + dt, .05, 'bandpass', 5200, .35, 8, .25); noise(t0 + dt, .04, 'bandpass', 1900, .2, 5, .1); });
   } else {
-    // dry trigger: click + muffled thud
+    // quru tətik: klik + boğuq zərbə
     noise(t0, .04, 'highpass', 3500, .5, 1, .2);
     noise(t0 + .07, .06, 'bandpass', 2400, .3, 6, .2);
     sub(t0 + .07, 120, 50, .35, .45);
@@ -1598,7 +1598,7 @@ function setClutch(on){
 }
 function hbLoop(){
   if (!clutch.active) return;
-  // slow, heavy heartbeat: ~54 bpm at 20 HP, ~64 bpm at 1 HP
+  // yavaş, ağır ürək döyüntüsü: 20 HP-də ~54, 1 HP-də ~64 vuruş/dəq
   const hp = Math.max(1, Math.min(CLUTCH_HP, curHealth));
   const bpm = 54 + (CLUTCH_HP - hp) * .5;
   document.documentElement.style.setProperty('--beat', (60 / bpm).toFixed(2) + 's');
@@ -1641,7 +1641,7 @@ function checkRecord(key, v){
   }
 }
 
-/* ================= Match tracking ================= */
+/* ================= Matç izləmə ================= */
 const state = {map: null};
 let match = null, lastMsg = 0, lastGs = null, lastSelf = false, lastWeapon = null;
 let wasSelfAlive = false, liveRound = null, myTeam = null;
@@ -1650,9 +1650,9 @@ function newMatch(map, partial){
   return {key: map.name + '|' + map.mode, map: map.name, mode: map.mode, warmup: map.phase === 'warmup', partial,
     hs: 0, streak: 0, bestStreak: 0, roundKillsMax: 0, roundDmgMax: 0, roundsPlayed: 0, dmgTotal: 0,
     curRound: map.round, curRoundDmg: 0, prev: null, ms: null, broken: {}, finalized: false,
-    // per opponent: vs[name][round] = {g: {dmg, hits}, t: {dmg, hits}}; rk[round] = my kills; killer[round] = who killed me
+    // rəqiblər üzrə: vs[ad][raund] = {g: {dmg, hits}, t: {dmg, hits}}; rk[raund] = öldürdüyüm say; killer[raund] = məni öldürən
     vs: {}, rk: {}, died: {}, killer: {},
-    // gdmg[round] = damage from GSI (CS2 sometimes omits it); taken[round] = damage taken, live from HP drops
+    // gdmg[raund] = GSI-dən zərər (CS2 bəzən göndərmir); taken[raund] = HP düşüşlərindən canlı alınan zərər
     gdmg: {}, taken: {}, lastHp: null, lastHpRound: null, killerWeapon: {}, rounds: {}, feeds: {},
     base: JSON.parse(JSON.stringify(records.modes[map.mode] || {}))};
 }
@@ -1677,13 +1677,13 @@ function onGsi(gs){
   }
 
   if (round && round.phase === 'live') liveRound = map.round;
-  // Round over → capture CS2's own damage table (top area)
+  // Raund bitdi → CS2-nin öz zərər cədvəlinin (üst hissə) şəklini çək
   if (round && round.phase === 'over' && lastRoundPhase === 'live' && !match.warmup) roundEnded(liveRound, round.win_team, myTeam);
   lastRoundPhase = round ? round.phase : null;
   const self = !!(p && prov && p.steamid === prov.steamid && p.state && p.match_stats);
   if (self) processSelf(p, map, round);
   else {
-    // Spectating someone else during a live round → you died
+    // Canlı raundda özündən başqasını izləməyə keçdin → öldün
     if (wasSelfAlive && round && round.phase === 'live' && map.phase !== 'warmup') onDeath();
     wasSelfAlive = false;
     setLow(false);
@@ -1700,7 +1700,7 @@ function onGsi(gs){
 
 function processSelf(p, map, round){
   const st = p.state, ms = p.match_stats, pv = match.prev;
-  if (pv && (ms.deaths < pv.deaths || ms.mvps < pv.mvps)) match = newMatch(map, false); // a new match on the same map
+  if (pv && (ms.deaths < pv.deaths || ms.mvps < pv.mvps)) match = newMatch(map, false); // eyni xəritədə yeni matç
   const prev = match.prev;
   if (prev) {
     const dk = ms.kills - prev.kills, dd = ms.deaths - prev.deaths;
@@ -1724,7 +1724,7 @@ function processSelf(p, map, round){
   if (liveRound != null) match.rk[liveRound] = Math.max(match.rk[liveRound] || 0, st.round_kills || 0);
   if (liveRound != null) {
     match.gdmg[liveRound] = Math.max(match.gdmg[liveRound] || 0, st.round_totaldmg || 0);
-    // damage taken: every HP drop in the same round
+    // aldığın zərər: eyni raundda HP-nin hər düşüşü
     if (match.lastHpRound === liveRound && match.lastHp != null && st.health < match.lastHp)
       match.taken[liveRound] = (match.taken[liveRound] || 0) + (match.lastHp - st.health);
     match.lastHp = st.health; match.lastHpRound = liveRound;
@@ -1766,7 +1766,7 @@ function finalizeMatch(){
   setTimeout(() => toast(t('matchOver'), ms.kills + ' / ' + ms.assists + ' / ' + ms.deaths + '  ·  ADR ' + adr + '  ·  HS ' + hsp + '%'), 3500);
 }
 
-/* ================= Rendering ================= */
+/* ================= Göstərmə ================= */
 function prettyMap(n){
   if (!n) return '—';
   return n.replace(/^(de|cs|ar|dm|gd)_/, '').split('_').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
@@ -1775,7 +1775,7 @@ function setText(id, v){
   const el = $(id);
   if (el.textContent !== String(v)) { el.textContent = v; if (el.classList.contains('fit')) fit(el); }
 }
-// Shrink the font step by step until the number fits its box
+// Rəqəm qutuya sığmırsa şrifti addım-addım kiçilt
 function fit(el){
   el.style.fontSize = '';
   const w = el.clientWidth;
@@ -1787,7 +1787,7 @@ function fitAll(root){ (root || document).querySelectorAll('.fit').forEach(fit);
 let fitRaf = 0;
 addEventListener('resize', () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitAll()); });
 
-// Map image: the user puts their own image in the CS2Panel\maps folder
+// Xəritə şəkli: istifadəçi CS2Panel\maps qovluğuna öz şəklini qoyur
 let mapPicFor = null;
 function loadMapPic(name){
   if (mapPicFor === name) return;
@@ -1800,7 +1800,7 @@ function loadMapPic(name){
   img.src = '/maps/' + encodeURIComponent(name) + '.' + exts[0];
 }
 
-// Agent: the one chosen in settings, otherwise the default for your last team (CT: SAS, T: Phoenix)
+// Əsgər: ayarlarda seçilmiş agent, yoxsa son komandana görə standart (CT: SAS, T: Phoenix)
 function agentName(){
   if (settings.agent && settings.agent !== 'auto') return settings.agent;
   return myTeam === 'T' ? 'tm_phoenix' : 'ctm_sas';
@@ -1842,10 +1842,10 @@ function render(gs, self){
   const map = gs.map, p = gs.player, round = gs.round;
   setText('connText', t('conn')); $('conn').classList.add('on');
   if (!map) {
-    // Menu: no loading curtain; your agent in place of the map, with "In the menu" below
+    // Menyu: yükləmə pərdəsi yox — xəritə yerində əsgərin, altında "Menüdesin"
     $('waiting').classList.add('hide');
     showMenuAgent();
-    setText('bigMap', t('menuTitle').toLocaleUpperCase(LANG)); // Turkish: MENÜDESİN
+    setText('bigMap', t('menuTitle').toLocaleUpperCase(LANG)); // türkcə: MENÜDESİN
     setText('bigMode', t('menuText'));
     setText('round', '—'); setText('phase', t('menuTitle'));
     $('bomb').style.display = 'none';
@@ -1853,7 +1853,7 @@ function render(gs, self){
   }
   $('waiting').classList.add('hide');
   $('mapview').classList.remove('menu');
-  setText('bigMap', prettyMap(map.name).toUpperCase()); // CSS uppercase gives "MİRAGE" in Turkish
+  setText('bigMap', prettyMap(map.name).toUpperCase()); // CSS uppercase türkcədə "MİRAGE" edir
   setText('bigMode', modeName(map.mode));
   setText('mapHint', t('mapHint').replace('{map}', map.name));
   loadMapPic(map.name);
@@ -1865,7 +1865,7 @@ function render(gs, self){
   const ph = t('ph');
   let phase = {warmup: ph.warmup, gameover: ph.gameover, intermission: ph.intermission}[map.phase];
   if (!phase && round) phase = ph[round.phase];
-  // Timeout / technical timeout / half-time (GSI phase_countdowns)
+  // Fasilə / texniki fasilə / yarı fasiləsi (GSI phase_countdowns)
   const pc = gs.phase_countdowns || {};
   const pmap = {timeout_ct: ['pauseCT', 'ct'], timeout_t: ['pauseT', ''], paused: ['pauseTech', 'tech']};
   let pk = pmap[pc.phase] || (map.phase === 'intermission' ? ['pauseHalf', ''] : null);
@@ -1951,9 +1951,9 @@ function renderRecords(){
   if (renderRecords.th !== th) { renderRecords.th = th; $('totals').innerHTML = th; fitAll($('totals')); }
 }
 
-/* ================= Connection ================= */
+/* ================= Bağlantı ================= */
 setInterval(showWaiting, 2000);
-// prepare the weapon icons in advance so recognition is fast at the moment of death
+// silah ikonlarını əvvəlcədən hazırla ki, ölüm anında tanıma tez olsun
 setTimeout(() => loadIconSet().catch(() => {}), 3000);
 loadConfig(); setInterval(loadConfig, 30000);
 applyLang();

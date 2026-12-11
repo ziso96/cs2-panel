@@ -1,5 +1,5 @@
-// CS2 Panel: receives Valve's official Game State Integration (GSI) data
-// and shows a live panel on a second monitor. It never touches the game's memory or input.
+// CS2 Panel — Valve-in rəsmi Game State Integration (GSI) məlumatlarını qəbul edib
+// ikinci monitorda canlı panel göstərir. Oyunun yaddaşına və girişinə toxunmur.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -30,7 +30,7 @@ static class Program
         {
             if (!created)
             {
-                // Already running: just ask it to open the panel.
+                // Artıq işləyir: sadəcə paneli açmasını xahiş et.
                 try { using (var c = new WebClient()) c.DownloadString("http://127.0.0.1:" + port + "/open"); } catch { }
                 return;
             }
@@ -80,7 +80,7 @@ class PanelApp : ApplicationContext
     readonly System.Threading.Timer pingTimer;
     readonly List<Stream> clients = new List<Stream>();
     readonly object clientsLock = new object();
-    // Debug: recent GSI messages and console lines (written to the debug\ folder on death)
+    // Debug: son GSI mesajları və konsol sətirləri (ölümdə debug\ qovluğuna yazılır)
     readonly Queue<string> gsiLog = new Queue<string>();
     readonly Queue<string> conLog = new Queue<string>();
 
@@ -92,10 +92,10 @@ class PanelApp : ApplicationContext
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
 
-    // If CS2 is in the foreground, saves the top-centre of its monitor as a PNG
+    // CS2 ön plandadırsa, onun olduğu monitorun yuxarı-orta hissəsini PNG kimi saxlayır
     string CaptureRoundShot(string round) { return CaptureRoundShot(round, "round"); }
 
-    // kind = "round": top centre (teams + damage markers); "killfeed": top right (who killed whom, with which weapon)
+    // kind = "round": yuxarı-orta (komandalar + zərər nişanları); "killfeed": sağ yuxarı (kim kimi hansı silahla öldürdü)
     string CaptureRoundShot(string round, string kind)
     {
         try
@@ -162,7 +162,7 @@ class PanelApp : ApplicationContext
         string dir = Path.Combine(baseDir, "debug");
         Directory.CreateDirectory(dir);
         var sb = new StringBuilder();
-        sb.AppendLine("===== CONSOLE (latest lines) =====");
+        sb.AppendLine("===== CONSOLE (son sətirlər) =====");
         lock (conLog) foreach (string s in conLog) sb.AppendLine(s);
         sb.AppendLine().AppendLine("===== GSI (son mesajlar) =====");
         lock (gsiLog) foreach (string s in gsiLog) sb.AppendLine(s);
@@ -185,12 +185,12 @@ class PanelApp : ApplicationContext
         noCfg = Array.IndexOf(args, "--no-cfg") >= 0;
 
         if (Array.IndexOf(args, "--no-autostart") < 0) RegisterAutostart();
-        string cfgStatus = noCfg ? "config not written (--no-cfg)" : EnsureGsiConfig();
+        string cfgStatus = noCfg ? "config yazılmadı (--no-cfg)" : EnsureGsiConfig();
 
         try { StartServer(); }
         catch (Exception ex)
         {
-            MessageBox.Show("Port " + port + " could not be opened: " + ex.Message, "CS2 Panel");
+            MessageBox.Show("Port " + port + " açıla bilmədi: " + ex.Message, "CS2 Panel");
             Environment.Exit(1);
         }
 
@@ -201,19 +201,19 @@ class PanelApp : ApplicationContext
         tray.Icon = MakeIcon();
         tray.Text = "CS2 Panel";
         var menu = new ContextMenuStrip();
-        menu.Items.Add("Open panel", null, delegate { OpenPanel(); });
-        menu.Items.Add("Test effects", null, delegate { Broadcast("test", "1"); });
-        menu.Items.Add("Rewrite the CS2 config", null, delegate
+        menu.Items.Add("Paneli aç", null, delegate { OpenPanel(); });
+        menu.Items.Add("Effektləri yoxla", null, delegate { Broadcast("test", "1"); });
+        menu.Items.Add("CS2 config-i yenidən yaz", null, delegate
         {
             tray.ShowBalloonTip(4000, "CS2 Panel", EnsureGsiConfig(), ToolTipIcon.Info);
         });
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit", null, delegate { ExitApp(); });
+        menu.Items.Add("Çıxış", null, delegate { ExitApp(); });
         tray.ContextMenuStrip = menu;
         tray.DoubleClick += delegate { OpenPanel(); };
         tray.Visible = true;
 
-        // F8 = clutch mode (CS2 does not send the player how many teammates are alive, so it is manual)
+        // F8 = clutch rejimi (CS2 komanda yoldaşlarının sayını oyunçuya göndərmir, ona görə əl ilə)
 
         watchTimer = new System.Windows.Forms.Timer();
         watchTimer.Interval = 2000;
@@ -226,7 +226,7 @@ class PanelApp : ApplicationContext
         CheckCs2();
     }
 
-    // ---------- Watching the CS2 process ----------
+    // ---------- CS2 prosesini izləmək ----------
     void CheckCs2()
     {
         Process[] ps = Process.GetProcessesByName("cs2");
@@ -237,14 +237,14 @@ class PanelApp : ApplicationContext
         cs2Running = running;
     }
 
-    // ---------- Panel window (Edge app mode) ----------
+    // ---------- Panel pəncərəsi (Edge app rejimi) ----------
     void OpenPanel()
     {
         if (edge != null && !edge.HasExited) return;
         string edgePath = FindEdge();
         if (edgePath == null)
         {
-            tray.ShowBalloonTip(5000, "CS2 Panel", "Microsoft Edge was not found.", ToolTipIcon.Error);
+            tray.ShowBalloonTip(5000, "CS2 Panel", "Microsoft Edge tapılmadı.", ToolTipIcon.Error);
             return;
         }
         string profile = Path.Combine(baseDir, "edge-profile");
@@ -269,10 +269,10 @@ class PanelApp : ApplicationContext
         }
 
         var psi = new ProcessStartInfo(edgePath, a.ToString());
-        // ShellExecute: Edge must not inherit our server port (or the port stays busy after the app closes)
+        // ShellExecute: Edge bizim server portunu miras almasın (yoxsa proqram bağlananda port məşğul qalır)
         psi.UseShellExecute = true;
         try { edge = Process.Start(psi); }
-        catch (Exception ex) { tray.ShowBalloonTip(5000, "CS2 Panel", "Could not open the panel: " + ex.Message, ToolTipIcon.Error); }
+        catch (Exception ex) { tray.ShowBalloonTip(5000, "CS2 Panel", "Panel açılmadı: " + ex.Message, ToolTipIcon.Error); }
     }
 
     void ClosePanel()
@@ -302,7 +302,7 @@ class PanelApp : ApplicationContext
         return null;
     }
 
-    // ---------- Start with Windows ----------
+    // ---------- Windows ilə avtomatik başlama ----------
     void RegisterAutostart()
     {
         try
@@ -313,10 +313,10 @@ class PanelApp : ApplicationContext
         catch { }
     }
 
-    // ---------- CS2 folder ----------
+    // ---------- CS2 qovluğu ----------
     const string Cs2Rel = @"steamapps\common\Counter-Strike Global Offensive\game\csgo";
 
-    // Finds the Steam library where CS2 is installed (e.g. D:\SteamLibrary)
+    // CS2-nin quraşdırıldığı Steam kitabxanasını tapır (məs. D:\SteamLibrary)
     static string FindCs2Lib()
     {
         try
@@ -339,7 +339,7 @@ class PanelApp : ApplicationContext
         return null;
     }
 
-    // The language chosen for CS2 in Steam (appmanifest_730.acf → "language")
+    // Steam-də CS2 üçün seçilmiş dil (appmanifest_730.acf → "language")
     static string Cs2Language()
     {
         try
@@ -366,25 +366,25 @@ class PanelApp : ApplicationContext
         return sb.Append('"').ToString();
     }
 
-    // ---------- CS2 GSI config file ----------
+    // ---------- CS2 GSI config faylı ----------
     string EnsureGsiConfig()
     {
         try
         {
             string lib = FindCs2Lib();
-            if (lib == null) return "CS2 folder not found";
+            if (lib == null) return "CS2 qovluğu tapılmadı";
             string cfgDir = Path.Combine(lib, Cs2Rel, "cfg");
             string cfgText = GsiCfg.Replace("3077", port.ToString());
             string file = Path.Combine(cfgDir, "gamestate_integration_cs2panel.cfg");
             if (!File.Exists(file) || File.ReadAllText(file) != cfgText)
                 File.WriteAllText(file, cfgText, new UTF8Encoding(false));
-            return "Config ready: " + cfgDir;
+            return "Config hazırdır: " + cfgDir;
         }
-        catch (Exception ex) { return "Config error: " + ex.Message; }
+        catch (Exception ex) { return "Config xətası: " + ex.Message; }
     }
 
-    // ---------- Watching console.log (with -condebug) ----------
-    // On death CS2 writes a "Damage Taken from ..." summary to the console. The file is only read.
+    // ---------- console.log izləmə (-condebug ilə) ----------
+    // Öləndə CS2 konsola "Damage Taken from ..." xülasəsi yazır. Fayl yalnız oxunur.
     void StartConsoleTail()
     {
         var t = new Thread(delegate ()
@@ -440,7 +440,7 @@ class PanelApp : ApplicationContext
         return lib != null && File.Exists(Path.Combine(lib, Cs2Rel, "console.log"));
     }
 
-    // ---------- Small HTTP server (127.0.0.1 only) ----------
+    // ---------- Kiçik HTTP server (yalnız 127.0.0.1) ----------
     void StartServer()
     {
         listener = new TcpListener(IPAddress.Loopback, port);
@@ -513,7 +513,7 @@ class PanelApp : ApplicationContext
             {
                 if (text.Contains("\"cs2panel\""))
                 {
-                    // collapse JSON line breaks into one line for SSE
+                    // JSON sətirlərarası boşluqları SSE üçün bir sətrə yığırıq
                     string flat = text.Replace("\r", " ").Replace("\n", " ");
                     lastState = flat;
                     Remember(gsiLog, flat, 250);
@@ -561,7 +561,7 @@ class PanelApp : ApplicationContext
             }
             else if (method == "GET" && path.StartsWith("/maps/"))
             {
-                // The user's own map images: <install folder>\maps\de_mirage.png
+                // İstifadəçinin öz xəritə şəkilləri: <quraşdırma qovluğu>\maps\de_mirage.png
                 string name = Path.GetFileName(Uri.UnescapeDataString(path.Substring(6)));
                 string f = Path.Combine(Path.Combine(baseDir, "maps"), name);
                 string ext = Path.GetExtension(name).ToLowerInvariant();
@@ -571,7 +571,7 @@ class PanelApp : ApplicationContext
             }
             else if (method == "GET" && path.StartsWith("/icons/"))
             {
-                // CS2's own icons (extracted from the game files): icons\equipment\ak47.svg, icons\hud\armor.svg
+                // CS2-nin öz ikonları (oyun fayllarından çıxarılıb): icons\equipment\ak47.svg, icons\hud\armor.svg
                 string[] parts = Uri.UnescapeDataString(path.Substring(7)).Split('/');
                 string f = null;
                 if (parts.Length == 2 && (parts[0] == "equipment" || parts[0] == "hud" || parts[0] == "agents"))
@@ -583,12 +583,12 @@ class PanelApp : ApplicationContext
             }
             else if (method == "GET" && path == "/ocr")
             {
-                // Text from a captured image: Windows' own OCR (ocr.ps1). Output: JSON of words + coordinates.
+                // Çəkilmiş şəkildən mətn: Windows-un öz OCR-i (ocr.ps1). Nəticə söz + koordinat JSON-u.
                 string oq = rl.Length > 1 ? rl[1] : "";
                 Match fm = Regex.Match(oq, "[?&]file=([^&]+)");
                 Match sm = Regex.Match(oq, "[?&]scale=(\\d)");
                 string f = fm.Success ? Path.Combine(Path.Combine(baseDir, "roundshots"), Path.GetFileName(Uri.UnescapeDataString(fm.Groups[1].Value))) : null;
-                // optional: crop area (x,y,w,h) and colour mode (light | gb)
+                // əlavə: kəsik sahə (x,y,w,h) və rəng rejimi (light | gb)
                 var extra = new StringBuilder();
                 foreach (string pn in new[] { "x", "y", "w", "h", "thr" })
                 {
@@ -622,7 +622,7 @@ class PanelApp : ApplicationContext
             }
             else if (method == "GET" && path == "/sounds-list")
             {
-                // The user's own sound files: <install folder>\sounds\double.mp3 etc.
+                // İstifadəçinin öz səs faylları: <quraşdırma qovluğu>\sounds\double.mp3 və s.
                 var sb = new StringBuilder("[");
                 string dir = Path.Combine(baseDir, "sounds");
                 if (Directory.Exists(dir))
@@ -640,8 +640,8 @@ class PanelApp : ApplicationContext
             }
             else if (path == "/roundshot")
             {
-                // At the end of a round, captures CS2's top area (teams + damage markers).
-                // Only a screenshot, like OBS; it never touches the game's memory or input.
+                // Raund sonunda CS2-nin üst hissəsini (komandalar + zərər nişanları) çəkir.
+                // Yalnız ekran şəkli — OBS kimi; oyunun yaddaşına və girişinə toxunmur.
                 string r = "";
                 Match qm = Regex.Match(rl.Length > 1 ? rl[1] : "", "[?&]r=(\\d+)");
                 if (qm.Success) r = qm.Groups[1].Value;

@@ -1,11 +1,11 @@
-# CS2 Panel - portable installer (called by Install.cmd / Uninstall.cmd)
+# CS2 Panel - portable qurasdirici (Install.cmd / Uninstall.cmd terefinden cagirilir)
 param([string]$mode = 'install')
 $ErrorActionPreference = 'Stop'
 $dest = Join-Path $env:LOCALAPPDATA 'CS2Panel'
 $lnk  = Join-Path ([Environment]::GetFolderPath('Programs')) 'CS2 Panel.lnk'
 
 Get-Process CS2Panel -ErrorAction SilentlyContinue | Stop-Process -Force
-# Also close the panel's Edge window (in older versions it could hold the server port)
+# Panelin Edge pencereni de bagla (kohne versiyada server portunu tuta bilir)
 Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" |
     Where-Object { $_.CommandLine -like '*CS2Panel\edge-profile*' } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
@@ -23,25 +23,25 @@ if ($mode -eq 'uninstall') {
     }
     Remove-Item $lnk -ErrorAction SilentlyContinue
     Remove-Item $dest -Recurse -Force -ErrorAction SilentlyContinue
-    Write-Host 'CS2 Panel removed.'
+    Write-Host 'CS2 Panel silindi.'
     return
 }
 
-# Copy the files (records, settings and debug files are left alone)
+# Fayllari kopyala (rekordlar, ayarlar ve debug fayllari toxunulmur)
 New-Item -ItemType Directory -Force $dest | Out-Null
 Copy-Item (Join-Path $PSScriptRoot 'app\*') $dest -Recurse -Force
-# Remove the "blocked" mark of a zip downloaded from the internet, otherwise Windows shows a warning
+# Internetden yuklenmis zip-in "bloklama" isaresini gotur, yoxsa Windows xeberdarliq verir
 Get-ChildItem $dest -Recurse -File | Unblock-File
 
-# Start menu shortcut
+# Start menyusu qisayolu
 $sh = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
 $sh.TargetPath = "$dest\CS2Panel.exe"; $sh.WorkingDirectory = $dest; $sh.Description = 'CS2 Panel'; $sh.Save()
 
-# Start the program: it sets up autostart with Windows and the CS2 config itself
+# Proqrami basla: ozu Windows-la avtomatik baslamani ve CS2 config-ini qurur
 Start-Process "$dest\CS2Panel.exe"
 Write-Host ''
-Write-Host 'CS2 Panel installed!'
-Write-Host " - Folder: $dest"
-Write-Host ' - In the Start menu: "CS2 Panel"'
-Write-Host ' - Starts with Windows; the panel opens when CS2 starts.'
-Write-Host ' - If CS2 is running, restart the game once.'
+Write-Host 'CS2 Panel qurasdirildi!'
+Write-Host " - Qovluq: $dest"
+Write-Host ' - Start menyusunda: "CS2 Panel"'
+Write-Host ' - Windows acilanda ozu basliyir, CS2 acilanda panel acilir.'
+Write-Host ' - CS2 aciqdirsa, oyunu bir defe yeniden basladin.'

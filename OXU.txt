@@ -1,0 +1,19 @@
+CS2 PANEL - QURASDIRMA
+======================
+
+1. Bu zip-i istediyin yere cixar (Extract All).
+2. "Install.cmd" faylina iki defe klikle.
+   Windows "Windows protected your PC" yazsa: "More info" -> "Run anyway".
+3. Hazirdir. Start menyusunda "CS2 Panel" gorunecek.
+
+- Proqram Windows acilanda arxa fonda ozu basliyir (saat yanindaki narinci "CS" ikonu).
+- CS2 acilanda panel ozu acilir (ikinci monitor varsa orada tam ekran).
+- Proqrami bilmeden baglamisansa: Start -> "CS2 Panel".
+- Panel pencereni baglamisansa: yene Start -> "CS2 Panel" ve ya saat yanindaki ikona iki defe klikle.
+
+Oyuncu-oyuncu zerer cedveli ve "seni kim oldurdu" ucun:
+Steam -> CS2 -> Properties -> Launch Options -> -condebug
+
+Silmek ucun: "Uninstall.cmd" (rekordlar da silinir).
+
+Teleb: Windows 10/11, Microsoft Edge (Windows-da var), Steam + CS2.

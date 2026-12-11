@@ -1,14 +1,14 @@
 <?php
 // CS2 Panel — brauzer demosu.
-// In the real app, app/panel.html is served by CS2Panel.exe's local server (GSI data from the game, records, OCR).
-// Here the same panel opens as is, and the server is replaced in the browser by fake (demo) match data.
+// Əsl proqramda app/panel.html-i CS2Panel.exe-nin yerli serveri verir (oyundan GSI məlumatı, rekordlar, OCR).
+// Burada həmin panel olduğu kimi açılır, server isə brauzerdə saxta (demo) matç məlumatı ilə əvəz olunur.
 declare(strict_types=1);
 
 $app = __DIR__ . '/app';
 $html = file_get_contents($app . '/panel.html');
 if ($html === false) {
     http_response_code(500);
-    exit('app/panel.html not found.');
+    exit('app/panel.html tapılmadı.');
 }
 
 $names = function (string $dir, string $pattern): array {
@@ -27,17 +27,17 @@ $demo = [
     'sounds' => $files($app . '/sounds'),
 ];
 
-// The panel requests paths from the server root (/icons/...); the demo points them to the app/ folder.
+// Panel ünvanları serverin kökündən (/icons/...) istəyir; demoda bunları app/ qovluğuna yönəldirik.
 $html = preg_replace("#(['\"])/(icons|maps|sounds|roundshots)/#", '$1app/$2/', $html);
 
 $shim = '<script>window.CS2_DEMO = ' . json_encode($demo, JSON_UNESCAPED_SLASHES) . ";</script>\n"
       . '<script src="demo/demo-server.js"></script>' . "\n";
 
-// The demo script must load BEFORE the panel's own scripts.
+// Demo skripti panelin öz skriptlərindən ƏVVƏL yüklənməlidir.
 $pos = stripos($html, '<script');
 $html = $pos === false ? $html . $shim : substr_replace($html, $shim, $pos, 0);
 
-// The demo starts muted; sound turns on only when the user presses the button.
+// Demo səssiz başlayır; səs yalnız istifadəçi düyməni basanda açılır.
 $btn = 'font:inherit;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:3px 10px;cursor:pointer';
 $banner = '<div style="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99999;display:flex;gap:8px;align-items:center;'
         . 'background:rgba(0,0,0,.75);color:#fff;font:13px system-ui,sans-serif;padding:5px 8px 5px 14px;border-radius:999px;white-space:nowrap">'

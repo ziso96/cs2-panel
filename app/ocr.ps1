@@ -1,7 +1,7 @@
-# CS2 Panel - read text from a screenshot (Windows' built-in OCR)
-# Usage: ocr.ps1 -img <png> -scale 3 [-x -y -w -h]
-# Output: JSON  [{ "t": "word", "x": 10, "y": 20, "w": 30, "h": 12, "line": 0 }, ...]  (in original image coordinates)
-# -mode light: any bright pixel; -mode gb: bright green or blue channel (drops the red background and death tint)
+# CS2 Panel - ekran shekilinden metn oxuma (Windows-un oz OCR-i)
+# Istifade: ocr.ps1 -img <png> -scale 3 [-x -y -w -h]
+# Neticə: JSON  [{ "t": "soz", "x": 10, "y": 20, "w": 30, "h": 12, "line": 0 }, ...]  (orijinal sekil koordinatlarinda)
+# -mode light: istənilən parlaq piksel; -mode gb: yaşıl və ya göy kanalı parlaq (qırmızı fonu, ölüm tonunu atır)
 param([string]$img, [int]$scale = 3, [int]$x = 0, [int]$y = 0, [int]$w = 0, [int]$h = 0, [int]$thr = 170, [string]$mode = 'light')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
@@ -19,11 +19,11 @@ $bw = $w * $scale; $bh = $h * $scale
 $big = New-Object Drawing.Bitmap $bw, $bh
 $g = [Drawing.Graphics]::FromImage($big); $g.InterpolationMode = 'HighQualityBicubic'
 $g.DrawImage($src, (New-Object Drawing.Rectangle 0, 0, $bw, $bh), (New-Object Drawing.Rectangle $x, $y, $w, $h), 'Pixel'); $g.Dispose(); $src.Dispose()
-# bright pixel (text) -> black, the rest -> white
+# parlaq piksel (yazi) -> qara, qalani -> ag
 $d = $big.LockBits((New-Object Drawing.Rectangle 0, 0, $bw, $bh), 'ReadWrite', 'Format32bppArgb')
 $by = New-Object byte[] ($d.Stride * $bh); [Runtime.InteropServices.Marshal]::Copy($d.Scan0, $by, 0, $by.Length)
 for ($k = 0; $k -lt $by.Length; $k += 4) {
-    if ($mode -eq 'gb') { $m = [Math]::Max($by[$k], $by[$k + 1]) }   # B, G (red is ignored)
+    if ($mode -eq 'gb') { $m = [Math]::Max($by[$k], $by[$k + 1]) }   # B, G (qırmızı nəzərə alınmır)
     else { $m = [Math]::Max($by[$k], [Math]::Max($by[$k + 1], $by[$k + 2])) }
     $v = if ($m -ge $thr) { 0 } else { 255 }
     $by[$k] = $v; $by[$k + 1] = $v; $by[$k + 2] = $v; $by[$k + 3] = 255
