@@ -41,7 +41,7 @@ Then run `Install.cmd`, or start `app/CS2Panel.exe` directly.
 
 ## Install (Windows)
 
-1. Download `CS2Panel-Setup.zip` from **Releases** and extract it.
+1. Download `CS2Panel-Setup.zip` from [**Releases**](https://github.com/ziso96/cs2-panel/releases/latest) and extract it.
 2. Run `Install.cmd`.
 3. Optional: add `-condebug` to the CS2 launch options for per-player damage and "who killed you".
 
