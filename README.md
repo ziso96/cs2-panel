@@ -1,5 +1,7 @@
 # CS2 Panel — live stats dashboard for Counter-Strike 2
 
+[![build](https://github.com/ziso96/cs2-panel/actions/workflows/build.yml/badge.svg)](https://github.com/ziso96/cs2-panel/actions/workflows/build.yml)
+
 A second-screen dashboard for Counter-Strike 2. It reads the game's official **Game State Integration (GSI)** feed and shows your health, armour, money, weapons and ammo, the live score, map, K/D, HS % and ADR, personal records, opponents and a round-by-round history, with sound effects and announcements for multi-kills and clutches.
 
 ![CS2 Panel screenshot](docs/screenshot.png)

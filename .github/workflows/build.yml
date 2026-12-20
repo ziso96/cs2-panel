@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the PowerShell scripts
+        shell: powershell
+        run: |
+          foreach ($f in 'build.ps1', 'setup.ps1', 'app\ocr.ps1') {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errors)
+            if ($errors) { $errors; throw "Syntax errors in $f" }
+          }
+
+      - name: Build CS2Panel.exe
+        shell: powershell
+        run: |
+          .\build.ps1
+          if (-not (Test-Path app\CS2Panel.exe)) { throw 'CS2Panel.exe was not created' }
